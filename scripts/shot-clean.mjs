@@ -30,7 +30,9 @@ const hide = () => page.evaluate(() => document.querySelectorAll('nextjs-portal'
 const shot = async (name, full = false) => {
   await new Promise((r) => setTimeout(r, 500));
   await hide().catch(() => {});
-  await page.screenshot({ path: `${out}/${name}.png`, fullPage: full });
+  // رقم الرن في اسم الملف: كل صورة تتربط بالرن اللي طلعت منه من غير ما تعتمد على الوصف.
+  const stamp = process.env.GITHUB_RUN_ID ? '-r' + process.env.GITHUB_RUN_ID : '';
+  await page.screenshot({ path: `${out}/${name}${stamp}.png`, fullPage: full });
 };
 
 await page.goto(base + '/login', { waitUntil: 'domcontentloaded', timeout: 90000 });

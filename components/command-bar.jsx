@@ -37,7 +37,7 @@ export function CommandBar() {
   return (
     <section className="card stack" data-testid="command-bar">
       <div className="card__head">
-        <h2>نفّذ</h2>
+        <h2>أمر سريع</h2>
         <span className="caption">اكتب أمرك وينفّذ على طول</span>
       </div>
       <form onSubmit={run} className="row row--flat" style={{ gap: 8 }}>

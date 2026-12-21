@@ -301,6 +301,22 @@ if (only.includes('flashcards') && source) {
     return out;
   });
   // لقطات viewport (مش fullPage) عشان الشريط السفلي الـfixed ميترسمش في نص الصورة.
+  // فولدرات درايف: القايمة، ملفات فولدر، والاستيراد نفسه.
+  await page.goto(base + '/drive', { waitUntil: 'networkidle0' });
+  await page.waitForSelector('[data-testid="drive-folders"]', { timeout: 20000 });
+  await new Promise((r) => setTimeout(r, 400));
+  await shot('drive-1-folders');
+  const firstFolder = await page.$('[data-testid="drive-folders"] a.list__main');
+  if (!firstFolder) throw new Error('drive folders empty');
+  await firstFolder.click();
+  await page.waitForSelector('[data-testid="drive-files"]', { timeout: 20000 });
+  await new Promise((r) => setTimeout(r, 400));
+  await shot('drive-2-files');
+  await page.click('[data-testid="drive-import"] button');
+  await page.waitForSelector('[data-testid="drive-import-result"]', { timeout: 90000 });
+  await new Promise((r) => setTimeout(r, 400));
+  await shot('drive-3-imported');
+
   // تنفيذ بلا سؤال: أمر واحد بينفّذ على طول من غير تأكيد.
   await page.goto(base + '/', { waitUntil: 'networkidle0' });
   await page.waitForSelector('[data-testid="command-bar"]', { timeout: 20000 });

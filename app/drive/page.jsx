@@ -22,10 +22,11 @@ export default async function DrivePage({ searchParams }) {
   });
   if (!data) redirect('/login');
   const { cred, mode, folders, files } = data;
+  const folderName = folderId ? folders.find((f) => f.id === folderId)?.name || 'الفولدر' : null;
   const config = driveConfig();
 
   return (
-    <AppShell crumb="درايف" title="فولدراتك">
+    <AppShell crumb={folderName ? 'فولدراتك / ' + folderName : 'درايف'} title={folderName || 'فولدراتك'} back={folderName ? '/drive' : undefined}>
       {search.error ? <div className="card muted">{String(search.error)}</div> : null}
       {search.connected === '1' ? <div className="card muted">درايف اتوصل.</div> : null}
 
@@ -62,7 +63,9 @@ export default async function DrivePage({ searchParams }) {
       {folderId ? (
         <section className="card" data-testid="drive-files">
           <div className="card__head">
-            <h2>ملفات الفولدر</h2>
+            <h2>
+              <bdi>{folderName}</bdi>
+            </h2>
             <span className="caption">{countPhrase(files.length, 'file')}</span>
           </div>
           {files.length === 0 ? (
@@ -93,7 +96,7 @@ export default async function DrivePage({ searchParams }) {
           </div>
           <div className="muted">لما الإعدادات تتظبط، الزرار هيوديك على موافقة جوجل وبعدها يرجعك هنا.</div>
         </section>
-      ) : cred ? (
+      ) : mode !== 'fake' && cred ? (
         <section className="card">
           <div className="card__title">درايف مربوط</div>
           <div className="muted">

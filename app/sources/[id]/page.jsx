@@ -269,7 +269,7 @@ export default async function SourcePage({ params, searchParams }) {
                 <div className="row__text">
                   <div className="row__title">{source.title}</div>
                   <div className="row__sub">
-                    {source.subject_name} · {pagesCount(source.page_count || 0)}
+                    <bdi>{source.subject_name}</bdi> · {pagesCount(source.page_count || 0)}
                   </div>
                 </div>
               </div>

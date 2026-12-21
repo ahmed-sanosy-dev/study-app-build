@@ -316,6 +316,18 @@ if (only.includes('flashcards') && source) {
   await page.waitForSelector('[data-testid="drive-import-result"]', { timeout: 90000 });
   await new Promise((r) => setTimeout(r, 400));
   await shot('drive-3-imported');
+  // تكملة الناقص: بعد الاستيراد، الفولدر بيقول إيه اللي ناقص وبيصلحه.
+  await page.reload({ waitUntil: 'networkidle0' });
+  await page.waitForSelector('[data-testid="drive-files"]', { timeout: 20000 });
+  if (await page.$('[data-testid="drive-gaps"]')) {
+    await page.evaluate(() => document.querySelector('[data-testid="drive-gaps"]')?.scrollIntoView({ block: 'center' }));
+    await new Promise((r) => setTimeout(r, 400));
+    await shot('drive-4-gaps');
+    await page.click('[data-testid="drive-fill"] button');
+    await page.waitForSelector('[data-testid="drive-fill-result"]', { timeout: 90000 });
+    await new Promise((r) => setTimeout(r, 400));
+    await shot('drive-5-filled');
+  }
 
   // تنفيذ بلا سؤال: أمر واحد بينفّذ على طول من غير تأكيد.
   await page.goto(base + '/', { waitUntil: 'networkidle0' });

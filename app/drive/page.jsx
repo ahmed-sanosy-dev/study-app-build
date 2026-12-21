@@ -1,10 +1,13 @@
 import { redirect } from 'next/navigation';
 import { withUser } from '../../lib/auth.mjs';
 import Link from 'next/link';
+import { myTeam } from '../../lib/repo.mjs';
 import { driveConfig, driveCredential } from '../../lib/drive.mjs';
 import { driveMode, listFolders, listPdfs } from '../../lib/drive-api.mjs';
 import { countPhrase } from '../../lib/count';
 import { DriveImport } from '../../components/drive-import';
+import { DriveFill } from '../../components/drive-fill';
+import { folderGaps } from '../../lib/drive-fill.mjs';
 import { ChevronIcon } from '../../components/icons';
 import { AppShell } from '../../components/shell';
 
@@ -14,14 +17,18 @@ export default async function DrivePage({ searchParams }) {
   const search = (await searchParams) || {};
   const folderId = typeof search.folder === 'string' ? search.folder : null;
   const data = await withUser(async (user) => {
+    const team = await myTeam(user.id);
     const cred = await driveCredential({ userId: user.id });
     const mode = driveMode();
     const folders = mode === 'off' ? [] : (await listFolders({ userId: user.id })).folders;
     const files = folderId ? (await listPdfs({ userId: user.id, folderId })).files : [];
-    return { cred, mode, folders, files };
+    const gaps = folderId
+      ? (await folderGaps({ userId: user.id, teamId: team.id, fileNames: files.map((f) => f.name) })).gaps
+      : [];
+    return { cred, mode, folders, files, gaps };
   });
   if (!data) redirect('/login');
-  const { cred, mode, folders, files } = data;
+  const { cred, mode, folders, files, gaps } = data;
   const folderName = folderId ? folders.find((f) => f.id === folderId)?.name || 'الفولدر' : null;
   const config = driveConfig();
 
@@ -44,7 +51,7 @@ export default async function DrivePage({ searchParams }) {
           </div>
           <ul className="list">
             {folders.map((f) => (
-              <li className="list__row" key={f.id}>
+              <li className={folderId === f.id ? 'list__row list__row--current' : 'list__row'} key={f.id}>
                 <Link className="list__main" href={'/drive?folder=' + encodeURIComponent(f.id)}>
                   <div className="row__title">
                     <bdi>{f.name}</bdi>
@@ -84,6 +91,15 @@ export default async function DrivePage({ searchParams }) {
             </ul>
           )}
           {files.length ? <DriveImport folderId={folderId} count={countPhrase(files.length, 'file')} /> : null}
+          {gaps.length ? (
+            <div className="stack" data-testid="drive-gaps">
+              <div className="muted">
+                الناقص في الفولدر ده: {gaps.length === 1 ? 'محاضرة واحدة' : `${gaps.length} محاضرات`} —{' '}
+                {gaps.map((g) => g.title).join(' · ')}
+              </div>
+              <DriveFill folderId={folderId} gaps={gaps} />
+            </div>
+          ) : null}
         </section>
       ) : null}
 

@@ -793,3 +793,7 @@ svg { display: block; }
 .list__row { display: flex; align-items: center; gap: var(--s-2); }
 .list__go { color: var(--accent); display: inline-flex; align-items: center; opacity: .75; flex: none; }
 .list__row:hover .list__go, .list__row:focus-within .list__go { opacity: 1; }
+
+/* الفولدر اللي انت جواه: علامة واضحة وسط القايمة */
+.list__row--current { background: var(--accent-soft); border-radius: var(--r-sm); }
+.list__row--current .row__title::after { content: ' · إنت هنا'; color: var(--accent); font-size: var(--fs-caption); }

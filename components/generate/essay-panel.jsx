@@ -97,7 +97,7 @@ export function EssayPanel({ sourceId, initialQuestions = [], hasKey = false }) 
     <section className="card stack">
       <div className="card__head">
         <h2>أسئلة مقالية</h2>
-        <span className="caption">{questions.length} سؤال</span>
+        <span className="caption">{pluralizeAr(questions.length, 'سؤال واحد', 'سؤالان', 'أسئلة')}</span>
       </div>
       {questions.map((item, index) => (
         <div className="stack" key={item.id} data-testid={'essay-' + index}>

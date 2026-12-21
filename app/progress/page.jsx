@@ -115,7 +115,7 @@ export default async function ProgressPage() {
               </div>
               <div className="stat">
                 <div className="stat__n">{completion.totals.finishedLectures}</div>
-                <div className="stat__l">محاضرة كاملة من {completion.totals.lectures}</div>
+                <div className="stat__l">محاضرة كاملة من {pluralizeAr(completion.totals.lectures, 'محاضرة واحدة', 'محاضرتين', 'محاضرات')}</div>
               </div>
               <div className="stat">
                 <div className="stat__n">{completion.totals.noText}</div>
@@ -128,7 +128,7 @@ export default async function ProgressPage() {
                   <Link className="list__main" href={'/sources/' + item.id}>
                     <div className="row__title">{item.title}</div>
                     <div className="row__sub">
-                      {item.subjectName} · {item.finished} من {item.total} مخرج · {item.percent}٪
+                      {item.subjectName} · {item.finished} من {pluralizeAr(item.total, 'مخرج واحد', 'مخرجين', 'مخارج')} · {item.percent}٪
                     </div>
                     <div className="row__sub">
                       {item.items.map((kind) => (kind.done ? '✓ ' : '— ') + kind.label).join(' · ')}

@@ -305,10 +305,11 @@ if (only.includes('flashcards') && source) {
   await page.goto(base + '/', { waitUntil: 'networkidle0' });
   await page.waitForSelector('[data-testid="command-bar"]', { timeout: 20000 });
   await page.type('[data-testid="command-input"]', 'راجع النهاردة');
+  await new Promise((r) => setTimeout(r, 300));
+  await shot('command-1-bar');
   await page.click('[data-testid="command-run"]');
+  // التنفيذ نفسه: لازم يودّي على صفحة المراجعة من غير أي تأكيد.
   await page.waitForFunction(() => location.pathname === '/review', { timeout: 20000 });
-  await new Promise((r) => setTimeout(r, 600));
-  await shot('command-1-ran');
   await page.goto(base + '/', { waitUntil: 'networkidle0' });
   await page.waitForSelector('[data-testid="command-input"]', { timeout: 20000 });
   await page.type('[data-testid="command-input"]', 'كويز');

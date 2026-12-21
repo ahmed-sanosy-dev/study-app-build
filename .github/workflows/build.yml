@@ -62,3 +62,56 @@ jobs:
         run: |
           SRC=$(node -e "console.log(JSON.parse(require('fs').readFileSync('/tmp/seed.json','utf8')).sourceId)")
           CHECK_SOURCE="$SRC" bash scripts/ci-start-check.sh
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      NODE_OPTIONS: "--max-old-space-size=4096"
+      DATABASE_URL: "postgres://postgres:postgres@localhost:5432/postgres"
+      PGSSLMODE: disable
+      PG_POOL_MAX: "4"
+      SESSION_SECRET: ci-only-secret-not-real
+      PASSKEY_RP_ID: localhost
+      PASSKEY_ORIGIN: http://localhost:3100
+      BASE: http://localhost:3100
+      OUT: ./shots
+      CHECK_EMAIL: ci@test.local
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: install
+        run: npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+      - name: migrate and seed
+        run: |
+          node scripts/migrate.mjs
+          node scripts/ci-seed.mjs | tee /tmp/seed.json
+      - name: build
+        run: npx next build
+      - name: start and shoot
+        run: |
+          mkdir -p shots
+          npx next start -p 3100 > /tmp/start.log 2>&1 &
+          for i in $(seq 1 90); do
+            if curl -sf -o /dev/null http://localhost:3100/login; then echo "server up after ${i}s"; break; fi
+            sleep 1
+          done
+          SRC=$(node -e "console.log(JSON.parse(require('fs').readFileSync('/tmp/seed.json','utf8')).sourceId)")
+          SHOTS=library,lecture,plan,progress,settings EMAIL=ci@test.local SOURCE="$SRC" WAIT=1500 node scripts/shot-clean.mjs
+      - name: upload shots
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: shots/*.png
+          retention-days: 1

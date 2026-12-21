@@ -48,11 +48,11 @@ export default async function SourcePage({ params, searchParams }) {
   const { source, fileUrl, flashcards, essays } = data;
   const envKeys = keysFromEnv();
   const hasKey = !!(envKeys.gemini || envKeys.groq);
-  // النص اللي بيتنسخ/بيتشارك: عنوان المحاضرة وبعدين نص كل صفحة بالترتيب.
-  const lectureText = [source.title, ...textPages.map((p) => String(p.text || '').trim()).filter(Boolean)].join('\n\n');
   const status = statusOf(source.status, source.empty_pages);
   const pages = forced === 'empty' ? [] : data.pages;
   const textPages = pages.filter((p) => (p.text || '').trim().length >= 40);
+  // النص اللي بيتنسخ/بيتشارك: عنوان المحاضرة وبعدين نص كل صفحة بالترتيب.
+  const lectureText = [source.title, ...textPages.map((p) => String(p.text || '').trim()).filter(Boolean)].join('\n\n');
   const emptyPages = pages.filter((p) => (p.text || '').trim().length < 40).map((p) => p.number);
   const reviewPages = pages.filter((p) => p.needs_review).map((p) => p.number);
   // مؤشر القراءة محفوظ على المحاضرة، فالتقدم بيبان حتى لو الدالة قطعت

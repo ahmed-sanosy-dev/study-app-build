@@ -19,13 +19,20 @@ export function ExamSim({ examId, exam, questions = [] }) {
   const [answers, setAnswers] = useState({});
   const [sessionId, setSessionId] = useState(null);
   const [seconds, setSeconds] = useState(0);
+  const [remaining, setRemaining] = useState(0);
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
+  // وقت الامتحان: دقيقة ونص للسؤال بحد أدنى ٥ دقايق — والعدّاد تنازلي لأنه محاكاة.
+  const limitSeconds = useMemo(() => Math.max(300, total * 90), [total]);
+
   useEffect(() => {
     if (stage !== 'running') return;
-    const timer = setInterval(() => setSeconds((s) => s + 1), 1000);
+    const timer = setInterval(() => {
+      setSeconds((s) => s + 1);
+      setRemaining((r) => (r > 0 ? r - 1 : 0));
+    }, 1000);
     return () => clearInterval(timer);
   }, [stage]);
 
@@ -51,6 +58,7 @@ export function ExamSim({ examId, exam, questions = [] }) {
       setIndex(0);
       setAnswers({});
       setSeconds(0);
+      setRemaining(Math.max(300, (data.questions?.length || total) * 90));
     } catch {
       setError('failed');
     } finally {
@@ -102,12 +110,12 @@ export function ExamSim({ examId, exam, questions = [] }) {
       <section className="card stack" data-testid="exam-result">
         <div className="card__head">
           <h2>نتيجة المحاكاة</h2>
-          <span className="caption">{formatClock(result.seconds || seconds)}</span>
+          <span className="caption">الوقت المنقضي {formatClock(result.seconds || seconds)}</span>
         </div>
         <div className="row row--flat">
           <div className="row__text">
             <div className="row__title" data-testid="exam-score">
-              {result.score === null ? 'محتاج تصحيح' : result.score + '٪'}
+              {result.score === null ? 'محتاج تصحيح' : result.score + '٪ (' + result.correct + '/' + result.graded + ')'}
             </div>
             <div className="row__sub">
               {result.correct} صح من {pluralizeAr(result.graded, 'سؤال واحد', 'سؤالين', 'أسئلة')} بتتصحح آليًا ·{' '}
@@ -123,11 +131,11 @@ export function ExamSim({ examId, exam, questions = [] }) {
                   {i + 1}. {item.prompt}
                 </div>
                 <div className="row__sub">
-                  {item.needsReview ? 'سؤال مقالي' : item.correct ? 'صح' : 'غلط'} · إجابتك: {item.given || 'فاضي'}
+                  {item.needsReview ? 'سؤال مقالي' : item.correct ? '✓ صح' : '✗ غلط'} · إجابتك: {item.given || 'فاضي'}
                 </div>
-                {item.needsReview ? null : (
+                {!item.needsReview && !item.correct ? (
                   <div className="row__sub">الإجابة الصح: {item.answer}</div>
-                )}
+                ) : null}
                 {item.explanation ? <div className="row__sub">{item.explanation}</div> : null}
               </div>
             </div>
@@ -173,7 +181,9 @@ export function ExamSim({ examId, exam, questions = [] }) {
     <section className="card stack" data-testid="exam-running">
       <div className="card__head">
         <h2>سؤال {index + 1} من {total}</h2>
-        <span className="caption" data-testid="exam-clock">{formatClock(seconds)}</span>
+        <span className="caption" data-testid="exam-clock">
+          {remaining > 0 ? 'متبقي ' + formatClock(remaining) : 'الوقت خلص'}
+        </span>
       </div>
 
       <div className="row row--flat">

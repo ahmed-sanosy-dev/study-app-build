@@ -157,6 +157,23 @@ if (only.includes('flashcards') && emptySource) {
   shots.push({ name: 'flashcards-empty', path: '/sources/' + emptySource, ...empty });
 }
 
+// تقرير الاكتمال في /progress.
+if (only.includes('progress') || only.includes('flashcards')) {
+  const res = await page.goto(base + '/progress', { waitUntil: 'domcontentloaded', timeout: 90000 });
+  const report = { status: res ? res.status() : 0 };
+  try {
+    await page.waitForSelector('[data-testid="completion-report"]', { timeout: 30000 });
+    report.percent = await page.$eval('[data-testid="completion-percent"]', (n) => n.textContent.trim());
+    report.text = await page.$eval('[data-testid="completion-report"]', (n) => n.innerText.replace(/\s+/g, ' ').slice(0, 220));
+    await page.evaluate(() => document.querySelector('[data-testid="completion-report"]')?.scrollIntoView({ block: 'center' }));
+    await new Promise((r) => setTimeout(r, 600));
+    await shot('completion-1');
+  } catch (e) {
+    report.error = String(e.message).slice(0, 160);
+  }
+  shots.push({ name: 'completion', path: '/progress', ...report });
+}
+
 // محاكاة امتحان كامل: بداية → سؤال ورا سؤال → تسليم → نتيجة ومراجعة.
 if (only.includes('flashcards') && examId) {
   const sim = { examId, steps: [], score: '', answered: '', error: '' };

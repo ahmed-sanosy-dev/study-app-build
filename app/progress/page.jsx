@@ -5,6 +5,7 @@ import { withUser } from '../../lib/auth.mjs';
 import { myTeam } from '../../lib/repo.mjs';
 import { progressOverview } from '../../lib/progress-overview.mjs';
 import { timeReport } from '../../lib/time-report.mjs';
+import { completionReport } from '../../lib/completion.mjs';
 import { AppShell } from '../../components/shell';
 import { EmptyState } from '../../components/states';
 
@@ -29,11 +30,12 @@ export default async function ProgressPage() {
     if (!team) return { user, team: null, overview: null, time: null };
     const overview = await progressOverview({ userId: user.id, teamId: team.id });
     const time = await timeReport({ userId: user.id });
-    return { user, team, overview, time };
+    const completion = await completionReport({ userId: user.id, teamId: team.id });
+    return { user, team, overview, time, completion };
   });
 
   if (!data) redirect('/login');
-  const { overview, time } = data;
+  const { overview, time, completion } = data;
   const totals = overview?.totals || { lectures: 0, pages: 0, attempts: 0, correct: 0, weak: 0, due: 0 };
 
   return (
@@ -97,6 +99,50 @@ export default async function ProgressPage() {
               ? 'مفيش محاضرات لسه. ارفع أول PDF من المكتبة وابدأ كويز.'
               : 'كل محاضراتك اتذاكرت. كمّل من نقاط الضعف تحت.'}
           </div>
+        )}
+      </section>
+
+      <section className="card" data-testid="completion-report">
+        <div className="card__title">تقرير الاكتمال</div>
+        {!completion?.lectures?.length ? (
+          <div className="muted">مفيش محاضرات لسه.</div>
+        ) : (
+          <>
+            <div className="stats">
+              <div className="stat">
+                <div className="stat__n" data-testid="completion-percent">{completion.totals.percent}٪</div>
+                <div className="stat__l">متوسط اكتمال المحاضرات</div>
+              </div>
+              <div className="stat">
+                <div className="stat__n">{completion.totals.finishedLectures}</div>
+                <div className="stat__l">محاضرة كاملة من {completion.totals.lectures}</div>
+              </div>
+              <div className="stat">
+                <div className="stat__n">{completion.totals.noText}</div>
+                <div className="stat__l">محاضرة من غير نص</div>
+              </div>
+            </div>
+            <ul className="list mt-3">
+              {completion.lectures.map((item) => (
+                <li key={item.id} className="list__row">
+                  <Link className="list__main" href={'/sources/' + item.id}>
+                    <div className="row__title">{item.title}</div>
+                    <div className="row__sub">
+                      {item.subjectName} · {item.finished} من {item.total} مخرج · {item.percent}٪
+                    </div>
+                    <div className="row__sub">
+                      {item.items.map((kind) => (kind.done ? '✓ ' : '— ') + kind.label).join(' · ')}
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            {completion.examRuns.length ? (
+              <div className="row__sub mt-3">
+                آخر محاكاة امتحان: {completion.examRuns.map((run) => (run.score === null ? 'محتاج تصحيح' : run.score + '٪')).join(' · ')}
+              </div>
+            ) : null}
+          </>
         )}
       </section>
 

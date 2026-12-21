@@ -38,7 +38,14 @@ function renderDoc(text) {
       flush();
       continue;
     }
-    if (line.startsWith('## ')) {
+    if (line.startsWith('### ')) {
+      flush();
+      out.push(
+        <h3 key={'q' + out.length} className="row__title">
+          {inline(line.slice(4))}
+        </h3>,
+      );
+    } else if (line.startsWith('## ')) {
       flush();
       out.push(<h3 key={'h' + out.length}>{inline(line.slice(3))}</h3>);
     } else if (line.startsWith('# ')) {
@@ -48,7 +55,12 @@ function renderDoc(text) {
       list.push(line.slice(2));
     } else {
       flush();
-      out.push(<p key={'p' + out.length}>{inline(line)}</p>);
+      const isAnswer = line.startsWith('الإجابة:');
+      out.push(
+        <p key={'p' + out.length} className={isAnswer ? 'muted' : undefined}>
+          {inline(line)}
+        </p>,
+      );
     }
   }
   flush();

@@ -309,7 +309,7 @@ if (only.includes('flashcards') && source) {
   await new Promise((r) => setTimeout(r, 400));
   await shot('export-2-done');
   // لينك «افتح المستند» لازم يفتح حاجة فعلًا، مش نص على الشاشة.
-  const openLink = await page.$('[data-testid="drive-export-result"] a');
+  const openLink = await page.$('[data-testid="open-document"]');
   if (!openLink) throw new Error('no open-document link after export');
   await openLink.click();
   await page.waitForSelector('[data-testid="exported-doc"]', { timeout: 30000 });

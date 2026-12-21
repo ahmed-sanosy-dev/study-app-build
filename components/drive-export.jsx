@@ -33,19 +33,23 @@ export function DriveExport({ sourceId }) {
         <div className="muted" data-testid="drive-export-result">
           {state.ok ? (
             <>
-              اتعمل المستند: {state.name} —{' '}
-              {state.link && state.link.startsWith('/') ? (
-                <Link href={state.link}>افتح المستند</Link>
-              ) : state.link ? (
-                <a href={state.link} target="_blank" rel="noreferrer">
-                  افتح المستند
-                </a>
-              ) : null}
+              اتعمل المستند: {state.name}
             </>
           ) : (
             state.error || 'التصدير مش ناجح'
           )}
         </div>
+      ) : null}
+      {state?.ok && state.link ? (
+        state.link.startsWith('/') ? (
+          <Link className="btn btn--secondary btn--sm" href={state.link} data-testid="open-document">
+            افتح المستند
+          </Link>
+        ) : (
+          <a className="btn btn--secondary btn--sm" href={state.link} target="_blank" rel="noreferrer" data-testid="open-document">
+            افتح المستند
+          </a>
+        )
       ) : null}
     </div>
   );

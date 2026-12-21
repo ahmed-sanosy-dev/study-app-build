@@ -328,8 +328,8 @@ if (only.includes('flashcards') && source) {
   await shot('review-2-done');
 
   // مراجعة قبل الامتحان: من رابط المحاكاة.
-  if (exam) {
-    await page.goto(base + '/exams/' + exam + '/review', { waitUntil: 'networkidle0' });
+  if (examId) {
+    await page.goto(base + '/exams/' + examId + '/review', { waitUntil: 'networkidle0' });
     await page.waitForSelector('[data-testid="exam-review-weak"]', { timeout: 20000 });
     await new Promise((r) => setTimeout(r, 400));
     await shot('exam-review-1');

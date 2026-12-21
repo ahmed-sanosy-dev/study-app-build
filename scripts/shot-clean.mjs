@@ -131,7 +131,7 @@ if (only.includes('flashcards') && emptySource) {
     });
     empty.settingsHref = await page.evaluate(() => {
       const h = [...document.querySelectorAll('.card h2')].find((n) => n.textContent.trim() === 'فلاش كاردز');
-      const a = h?.closest('.card')?.querySelector('a[href="/settings"]');
+      const a = h?.closest('.card')?.querySelector('a[href^="/settings"]');
       return a ? a.getAttribute('href') : '';
     });
     await shot('flash-4-nokey');

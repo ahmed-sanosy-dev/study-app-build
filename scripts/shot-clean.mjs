@@ -51,6 +51,7 @@ const go = async (path, name, full = false) => {
 
 const waitMs = Number(process.env.WAIT || 1200);
 const only = (process.env.SHOTS || 'library,lecture,chat,plan,progress,settings').split(',');
+if (source && !only.includes('flashcards')) only.push('flashcards'); // جلسة الكروت بتتصور مع أي مصدر
 if (only.includes('library')) await go('/library', 'clean-library');
 if (only.includes('lecture') && source) await go('/sources/' + source, 'clean-lecture');
 if (only.includes('chat')) await go('/chat' + (subject ? '?subject=' + subject : ''), 'clean-chat');

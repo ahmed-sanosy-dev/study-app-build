@@ -2,14 +2,14 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { HomeIcon, LibraryIcon, CalendarIcon, SlidersIcon, BookOpenIcon } from './icons';
+import { HomeIcon, LibraryIcon, CalendarIcon, SlidersIcon, ChartIcon } from './icons';
 import { APP_NAME } from '../lib/app-identity.mjs';
 
 const TABS = [
   { href: '/', label: 'الرئيسية', Icon: HomeIcon },
   { href: '/library', label: 'المكتبة', Icon: LibraryIcon },
   { href: '/plan', label: 'الخطة', Icon: CalendarIcon },
-  { href: '/progress', label: 'تقدمي', Icon: BookOpenIcon },
+  { href: '/progress', label: 'تقدمي', Icon: ChartIcon },
   { href: '/settings', label: 'الإعدادات', Icon: SlidersIcon },
 ];
 

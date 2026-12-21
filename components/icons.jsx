@@ -155,3 +155,14 @@ export function BookOpenIcon(props) {
     </svg>
   );
 }
+
+// تقدّم: أعمدة بأطوال مختلفة — مش شريطين متساويين اللي بيتقروا كإيقاف.
+export function ChartIcon(props) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M5 20v-5" />
+      <path d="M12 20V9" />
+      <path d="M19 20V4" />
+    </svg>
+  );
+}

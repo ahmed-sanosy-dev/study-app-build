@@ -116,7 +116,7 @@ export default async function ExamsPage({ searchParams }) {
                     </div>
                     <div className="row__sub">
                       {dateLabel(e.date)}
-                      {left !== null && left >= 0 ? ` · فاضل ${left} يوم` : ''}
+                      {left !== null && left >= 0 ? ` · فاضل ${pluralizeAr(left, 'يوم واحد', 'يومين', 'أيام')}` : ''}
                     </div>
                   </div>
                   <form action={deleteExamAction}>

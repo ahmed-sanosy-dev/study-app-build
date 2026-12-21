@@ -71,8 +71,8 @@ export default async function ChatPage({ searchParams }) {
   const scopeLabel = current
     ? current.title
     : subjectId
-      ? `${(subjects.find((s) => s.id === subjectId) || {}).name || 'مادة'} — ${scopeCount} محاضرة`
-      : `كل المكتبة — ${scopeCount} محاضرة`;
+      ? `${(subjects.find((s) => s.id === subjectId) || {}).name || 'مادة'} — ${pluralizeAr(scopeCount, 'محاضرة واحدة', 'محاضرتين', 'محاضرات')}`
+      : `كل المكتبة — ${pluralizeAr(scopeCount, 'محاضرة واحدة', 'محاضرتين', 'محاضرات')}`;
 
   return (
     <AppShell crumb="اسأل" title="اسأل">
@@ -113,7 +113,7 @@ export default async function ChatPage({ searchParams }) {
                   <option value="">كل المحاضرات في النطاق</option>
                   {sources.map((s) => (
                     <option key={s.id} value={s.id}>
-                      {s.title} · {s.page_count} صفحة
+                      {s.title} · {pluralizeAr(s.page_count, 'صفحة واحدة', 'صفحتين', 'صفحات')}
                     </option>
                   ))}
                 </select>

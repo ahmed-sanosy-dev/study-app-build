@@ -114,7 +114,12 @@ export function FlashcardsPanel({ sourceId, initialCards = [], hasKey = false })
             افتح الإعدادات وحط المفتاح
           </Link>
         ) : (
-          <button className="btn btn--primary btn--block" type="button" onClick={generate} disabled={busy || !(hasKey || deviceKey)}>
+          <button
+            className={'btn btn--block ' + (error ? 'btn--primary btn--sm' : 'btn--secondary')}
+            type="button"
+            onClick={generate}
+            disabled={busy || !(hasKey || deviceKey)}
+          >
             {busy ? 'بيولّد…' : error ? 'جرّب تاني' : 'ولّد كروت مراجعة'}
           </button>
         )}

@@ -38,7 +38,7 @@ export default async function ResumePage() {
                   <div className="row__title">{s.title}</div>
                   <div className="row__sub">
                     {s.status === 'extracted' ? 'الصفحات اتقرت' : `الحالة: ${s.status}`}
-                    {s.pending_review ? ` · ${s.pending_review} صفحة محتاجة تأكيد` : ''}
+                    {s.pending_review ? ` · ${pluralizeAr(s.pending_review, 'صفحة واحدة', 'صفحتين', 'صفحات')} محتاجة تأكيد` : ''}
                   </div>
                 </Link>
               </li>

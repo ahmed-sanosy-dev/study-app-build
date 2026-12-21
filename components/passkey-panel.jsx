@@ -35,7 +35,7 @@ export default function PasskeyPanel({ count = 0 }) {
         مفتاح الدخول بيخليك تدخل ببصمة أو وش الجهاز من غير كلمة سر. المفتاح نفسه بيفضل على جهازك،
         والسيرفر بيحفظ المفتاح العام بس.
       </p>
-      <div className="row__sub">{count ? `${count} مفتاح مسجل` : 'مفيش مفاتيح مسجلة لسه'}</div>
+      <div className="row__sub">{count ? `${pluralizeAr(count, 'مفتاح واحد', 'مفتاحين', 'مفاتيح')} مسجل` : 'مفيش مفاتيح مسجلة لسه'}</div>
       {state.error ? <div className="err">{state.error}</div> : null}
       {state.ok ? <div className="small">{state.ok}</div> : null}
       <button className="btn btn--secondary btn--block" type="button" onClick={add} disabled={state.busy}>

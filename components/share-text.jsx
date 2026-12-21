@@ -65,7 +65,7 @@ export function ShareText({ title = '', text = '' }) {
         <button className="btn btn--secondary grow" type="button" onClick={copy} data-testid="copy-text">
           انسخ النص
         </button>
-        <button className="btn btn--primary grow" type="button" onClick={share} data-testid="share-text">
+        <button className="btn btn--secondary grow" type="button" onClick={share} data-testid="share-text">
           شارك
         </button>
       </div>

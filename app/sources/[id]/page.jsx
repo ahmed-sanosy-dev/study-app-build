@@ -92,7 +92,7 @@ export default async function SourcePage({ params, searchParams }) {
                 <div className="row__text">
                   <div className="row__title">صفحات محتاجة مراجعة</div>
                   <div className="row__sub">
-                    {reviewPages.length} صفحة قراها المحرّك بثقة واطية. القراءة التانية بتعيدها بموديل، والنص القديم بيفضل لو الحصة خلصت.
+                    {pluralizeAr(reviewPages.length, 'صفحة واحدة', 'صفحتين', 'صفحات')} قراها المحرّك بثقة واطية. القراءة التانية بتعيدها بموديل، والنص القديم بيفضل لو الحصة خلصت.
                   </div>
                 </div>
                 <form action={secondPassFormAction} className="mt-3">

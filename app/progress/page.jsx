@@ -82,7 +82,7 @@ export default async function ProgressPage() {
                 <Link className="list__main" href={`/sources/${s.id}`}>
                   <div className="row__title">محاضرة لسه ماتذاكرتش</div>
                   <div className="row__sub">
-                    {s.title} · {s.page_count} صفحة · مفيش عليها إجابة
+                    {s.title} · {pluralizeAr(s.page_count, 'صفحة واحدة', 'صفحتين', 'صفحات')} · مفيش عليها إجابة
                   </div>
                 </Link>
                 <Link className="btn btn--secondary btn--sm" href={`/sources/${s.id}`}>
@@ -111,7 +111,7 @@ export default async function ProgressPage() {
                   <Link className="list__main" href={`/subjects/${s.id}`}>
                     <div className="row__title">{s.name}</div>
                     <div className="row__sub">
-                      {m === null ? 'مفيش بيانات' : `${m}٪ إتقان`} · {s.lectures} محاضرة · {s.pages} صفحة
+                      {m === null ? 'مفيش بيانات' : `${m}٪ إتقان`} · {pluralizeAr(s.lectures, 'محاضرة واحدة', 'محاضرتين', 'محاضرات')} · {pluralizeAr(s.pages, 'صفحة واحدة', 'صفحتين', 'صفحات')}
                     </div>
                   </Link>
                 </li>
@@ -124,7 +124,7 @@ export default async function ProgressPage() {
       </section>
 
       <section className="card">
-        <div className="card__title">الوقت — آخر {time?.days || 14} يوم</div>
+        <div className="card__title">الوقت — آخر {pluralizeAr(time?.days || 14, 'يوم واحد', 'يومين', 'أيام')}</div>
         {!time || time.totals.sessions_all === 0 ? (
           <EmptyState
             title="مفيش وقت مسجل لسه"

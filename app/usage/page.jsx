@@ -19,7 +19,7 @@ export default async function UsagePage() {
   return (
     <AppShell crumb="تقرير الاستخدام" title="الاستخدام">
       <div className="card muted">
-        طلبات الموديلات والتوكنز في آخر {days} يوم — من عدّاد القاعدة نفسه.
+        طلبات الموديلات والتوكنز في آخر {pluralizeAr(days, 'يوم واحد', 'يومين', 'أيام')} — من عدّاد القاعدة نفسه.
       </div>
       <Link className="btn btn--ghost" href="/settings">
         رجوع للإعدادات

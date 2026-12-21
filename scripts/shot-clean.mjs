@@ -155,6 +155,22 @@ if (only.includes('flashcards') && emptySource) {
   shots.push({ name: 'flashcards-empty', path: '/sources/' + emptySource, ...empty });
 }
 
+// صفحة المحاضرة كاملة: عشان تبان أزرارها كلها مع بعض وهرمية الوزن البصري.
+if (only.includes('flashcards') && source) {
+  await page.goto(base + '/sources/' + source, { waitUntil: 'domcontentloaded', timeout: 90000 });
+  await new Promise((r) => setTimeout(r, 1200));
+  const weights = await page.evaluate(() => {
+    const out = [];
+    document.querySelectorAll('.desk-col--main button.btn').forEach((b) => {
+      const st = getComputedStyle(b);
+      out.push({ label: b.textContent.trim().slice(0, 40), bg: st.backgroundColor });
+    });
+    return out;
+  });
+  await shot('lecture-full', true);
+  shots.push({ name: 'lecture-buttons', path: '/sources/' + source, weights });
+}
+
 // نسخ ومشاركة النص: الزرار بينسخ فعلًا والحالة بتظهر.
 if (only.includes('flashcards') && source) {
   const res = await page.goto(base + '/sources/' + source, { waitUntil: 'domcontentloaded', timeout: 90000 });

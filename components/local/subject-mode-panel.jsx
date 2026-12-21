@@ -111,7 +111,7 @@ export default function SubjectModePanel({ subjectId, mode }) {
               </span>
               <div className="row__text">
                 <div className="row__title">{source.title}</div>
-                <div className="row__sub">{source.stats.withText} صفحة فيها نص · على الجهاز</div>
+                <div className="row__sub">{pluralizeAr(source.stats.withText, 'صفحة واحدة', 'صفحتين', 'صفحات')} فيها نص · على الجهاز</div>
               </div>
               <span className="row__chev">
                 <ChevronIcon />

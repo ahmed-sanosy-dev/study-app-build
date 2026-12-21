@@ -257,7 +257,7 @@ export default async function SettingsPage({ searchParams }) {
                 الحذف بيمسح محاضراتك ({inv.lectures}) وموادك ({inv.subjects}) ورسايلك في الشات
                 ({inv.messages})، ومش بيرجع.
                 {inv.shared_lectures > 0
-                  ? ` ومنهم ${inv.shared_lectures} محاضرة في المكتبة المشتركة، وهتتمسح هي كمان للفريق.`
+                  ? ` ومنهم ${pluralizeAr(inv.shared_lectures, 'محاضرة واحدة', 'محاضرتين', 'محاضرات')} في المكتبة المشتركة، وهتتمسح هي كمان للفريق.`
                   : ''}
               </p>
               <form action="/api/account/delete" method="post" className="stack">

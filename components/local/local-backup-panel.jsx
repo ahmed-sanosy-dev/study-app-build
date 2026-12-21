@@ -118,7 +118,7 @@ export default function LocalBackupPanel() {
         <div className="card" data-testid="backup-result">
           <div className="row__title">{result.kind === 'export' ? 'النسخة اتصدرت' : 'النسخة اتسترجعت'}</div>
           <p className="small mt-2">
-            {result.subjects} مادة · {result.sources} محاضرة · {result.pages} صفحة
+            {pluralizeAr(result.subjects, 'مادة واحدة', 'مادتين', 'مواد')} · {pluralizeAr(result.sources, 'محاضرة واحدة', 'محاضرتين', 'محاضرات')} · {pluralizeAr(result.pages, 'صفحة واحدة', 'صفحتين', 'صفحات')}
             {result.files ? ' · ' + result.files + ' ملف PDF' : ''}
             {result.missing ? ' · ' + result.missing + ' ملف ناقص' : ''}
           </p>

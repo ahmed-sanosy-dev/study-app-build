@@ -243,7 +243,7 @@ export function QuizRunner({ questions = [], initialAttempt = null, onSave, page
         <div className="stack">
           {missing > 0 ? (
             <div className="hint" data-testid="quiz-missing">
-              فاضل {missing} سؤال.
+              فاضل {pluralizeAr(missing, 'سؤال واحد', 'سؤالان', 'أسئلة')}.
             </div>
           ) : null}
           <button

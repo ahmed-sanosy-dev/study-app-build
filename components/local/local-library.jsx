@@ -272,7 +272,7 @@ export default function LocalLibrary() {
 
         {counts && counts.sources ? (
           <p className="caption">
-            {counts.sources} محاضرة و{counts.pages} صفحة على الجهاز. مفيش ولا صف منهم على السيرفر.
+            {pluralizeAr(counts.sources, 'محاضرة واحدة', 'محاضرتين', 'محاضرات')} و{pluralizeAr(counts.pages, 'صفحة واحدة', 'صفحتين', 'صفحات')} على الجهاز. مفيش ولا صف منهم على السيرفر.
           </p>
         ) : null}
       </div>

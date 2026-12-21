@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { withUser } from '../../lib/auth.mjs';
 import { myTeam } from '../../lib/repo.mjs';
-import { ensureSession, askBook, askAssistant, saveMessage } from '../../lib/chat.mjs';
+import { ensureSession, askBook, askAssistant, saveMessage, resolveScope, askBookScope } from '../../lib/chat.mjs';
 
 const FAIL_TEXT = 'الرد مش وصل. المشكلة في الاتصال بالموديل مش في المحاضرة — جرّب تاني بعد شوية.';
 
@@ -54,4 +54,44 @@ export async function sendAssistantMessageAction(formData) {
   if (!result) redirect('/login');
   revalidatePath('/chat');
   redirect('/chat' + (result.error ? '?error=' + encodeURIComponent(result.error) : '?assistant=1'));
+}
+
+// سؤال على نطاق أوسع من محاضرة: مادة كاملة أو المكتبة كلها.
+// الرد بيتخزن مع مراجعه (محاضرة + صفحة)، والمراجع دي جاية من المقاطع اللي اتبعتت للموديل بس.
+export async function sendScopeMessageAction(formData) {
+  const question = String(formData.get('question') || '').trim();
+  const sourceId = String(formData.get('source_id') || '') || null;
+  const subjectId = String(formData.get('subject_id') || '') || null;
+  if (!question) redirect('/chat?error=' + encodeURIComponent('اكتب سؤالك'));
+
+  const result = await withUser(async (user) => {
+    const team = await myTeam(user.id);
+    if (!team) return { error: 'مفيش فريق للحساب ده.' };
+    const sourceIds = await resolveScope({ userId: user.id, teamId: team.id, subjectId, sourceId });
+    if (!sourceIds.length) return { error: 'مفيش محاضرات في النطاق ده لسه.' };
+    const sessionId = await ensureSession({ userId: user.id, teamId: team.id, sourceId, kind: 'book' });
+    await saveMessage({ sessionId, role: 'user', text: question });
+    const answer = await askBookScope({ sourceIds, question, ownerId: user.id });
+    if (!answer.ok) {
+      await saveMessage({ sessionId, role: 'assistant', text: FAIL_TEXT, found: null });
+      return { error: FAIL_TEXT, sourceId, subjectId };
+    }
+    await saveMessage({
+      sessionId,
+      role: 'assistant',
+      text: answer.text,
+      pages: answer.pages,
+      found: answer.found,
+      citations: answer.citations,
+    });
+    return { ok: true, sourceId, subjectId };
+  });
+
+  if (!result) redirect('/login');
+  revalidatePath('/chat');
+  const params = new URLSearchParams();
+  if (result.sourceId) params.set('source', result.sourceId);
+  if (result.subjectId) params.set('subject', result.subjectId);
+  if (result.error) params.set('error', result.error);
+  redirect('/chat' + (params.toString() ? '?' + params.toString() : ''));
 }

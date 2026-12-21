@@ -22,3 +22,4 @@ export async function setProfileNameAction(formData) {
   revalidatePath('/settings');
   redirect('/settings?saved=name');
 }
+

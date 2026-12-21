@@ -21,6 +21,8 @@
   "dependencies": {
     "@electric-sql/pglite": "^0.6.2",
     "@electric-sql/pglite-socket": "^0.3.2",
+    "@simplewebauthn/browser": "^11.0.0",
+    "@simplewebauthn/server": "^11.0.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "dexie": "^4.4.7",

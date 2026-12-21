@@ -15,3 +15,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## غير متحقق لحد الآن (المرحلة 12)
+- التزام الموديل بصيغة المراجع `[اسم المحاضرة — صفحة N]` في الشات على المكتبة: مفيش مفتاح موديل في الساندبوكس، فالمسار ده ماتجربش بحقيقة.
+- الفشل آمن: لو الموديل مكتبش المرجع، مطابقة المراجع بترجع صفر مراجع (متجرب على 5 حالات، منها رقم صفحة مش موجود وصفحة موجودة بس مش من المقاطع المرسلة). يعني أسوأ حالة إجابة من غير شرائح مراجع، ومستحيل مرجع مخترع.
+- أول حاجة تتحقق على النشر: سؤال حقيقي على المكتبة، والتأكد إن الشرائح جاية من الرد.

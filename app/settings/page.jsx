@@ -4,6 +4,9 @@ import { cookies } from 'next/headers';
 import { withUser } from '../../lib/auth.mjs';
 import { myTeam, profileFor } from '../../lib/repo.mjs';
 import { setLibraryModeAction, setProfileNameAction } from './actions';
+import { accountInventory, guestInfo } from '../../lib/account.mjs';
+import { listPasskeys } from '../../lib/passkeys.mjs';
+import PasskeyPanel from '../../components/passkey-panel';
 import { AppShell } from '../../components/shell';
 import { EmptyState, ErrorState, ScreenSkeleton, Toast } from '../../components/states';
 import { MonitorIcon, MoonIcon, SunIcon, UserIcon } from '../../components/icons';
@@ -26,16 +29,25 @@ export default async function SettingsPage({ searchParams }) {
   const data = await withUser(async (user) => {
     const team = await myTeam(user.id);
     const profile = await profileFor({ userId: user.id });
-    return { user, team, profile };
+    const inv = await accountInventory({ userId: user.id });
+    const guest = await guestInfo({ userId: user.id });
+    const passkeys = await listPasskeys({ userId: user.id }).catch(() => []);
+    return { user, team, profile, inv, guest, passkeys };
   });
 
   if (!data) redirect('/login');
 
-  const { user, team, profile } = data;
+  const { user, team, profile, inv, guest, passkeys } = data;
   const missingProfile = forced === 'empty' || !profile;
 
   return (
     <AppShell title="الإعدادات" crumb={team ? team.name : 'من غير فريق'}>
+      {search.delete === 'confirm' ? (
+        <div className="card muted">لازم تكتب «احذف حسابي» بالظبط عشان الحذف يتم.</div>
+      ) : null}
+      {search.delete === 'failed' ? (
+        <div className="card muted">الحذف ماحصلش. جرّب تاني، ولو اتكرر قول لنا.</div>
+      ) : null}
       {forced === 'loading' ? (
         <ScreenSkeleton rows={3} />
       ) : forced === 'error' ? (
@@ -205,6 +217,50 @@ export default async function SettingsPage({ searchParams }) {
                 خروج
               </button>
             </form>
+          </section>
+
+          <section className="section">
+            <div className="section__head">
+              <h2>مفاتيح الدخول</h2>
+            </div>
+            <div className="card">
+              <PasskeyPanel count={(passkeys || []).length} />
+            </div>
+          </section>
+
+          <section className="section">
+            <div className="section__head">
+              <h2>حذف الحساب</h2>
+            </div>
+            <div className="card stack">
+              {guest && guest.is_guest ? (
+                <p className="small">
+                  ده حساب ضيف. بيتمسح لوحده بعد{' '}
+                  {guest.guest_expires_at
+                    ? new Date(guest.guest_expires_at).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' })
+                    : 'مدة قصيرة'}
+                  .
+                </p>
+              ) : null}
+              <p className="small">
+                الحذف بيمسح محاضراتك ({inv.lectures}) وموادك ({inv.subjects}) ورسايلك في الشات
+                ({inv.messages})، ومش بيرجع.
+                {inv.shared_lectures > 0
+                  ? ` ومنهم ${inv.shared_lectures} محاضرة في المكتبة المشتركة، وهتتمسح هي كمان للفريق.`
+                  : ''}
+              </p>
+              <form action="/api/account/delete" method="post" className="stack">
+                <div className="field">
+                  <label className="label" htmlFor="confirm">
+                    اكتب «احذف حسابي» عشان تأكد
+                  </label>
+                  <input className="input" id="confirm" name="confirm" dir="rtl" autoComplete="off" />
+                </div>
+                <button className="btn btn--danger btn--block" type="submit">
+                  احذف حسابي
+                </button>
+              </form>
+            </div>
           </section>
           </div>
         </div>

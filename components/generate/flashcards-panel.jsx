@@ -25,6 +25,8 @@ export function FlashcardsPanel({ sourceId, initialCards = [], hasKey = false })
   const [known, setKnown] = useState([]);
   const [again, setAgain] = useState([]);
   const [busy, setBusy] = useState(false);
+  // مفتاح الجهاز بيعتبر مفتاح: الزرار بيتفتح بيه حتى لو السيرفر مالوش env.
+  const [deviceKey, setDeviceKey] = useState(false);
   // من غير مفتاح ومن غير كروت: الحالة الابتدائية هي رسالة الإعدادات نفسها.
   const [error, setError] = useState(hasKey ? '' : 'no-key');
 
@@ -34,7 +36,9 @@ export function FlashcardsPanel({ sourceId, initialCards = [], hasKey = false })
 
   // لو المستخدم حاطط مفتاحه على الجهاز، الحالة الابتدائية مش «مفيش مفتاح».
   useEffect(() => {
-    if (localKey()) setError((current) => (current === 'no-key' ? '' : current));
+    if (!localKey()) return;
+    setDeviceKey(true);
+    setError((current) => (current === 'no-key' ? '' : current));
   }, []);
 
   const generate = useCallback(async () => {
@@ -110,11 +114,11 @@ export function FlashcardsPanel({ sourceId, initialCards = [], hasKey = false })
             افتح الإعدادات وحط المفتاح
           </Link>
         ) : (
-          <button className="btn btn--primary btn--block" type="button" onClick={generate} disabled={busy || !hasKey}>
+          <button className="btn btn--primary btn--block" type="button" onClick={generate} disabled={busy || !(hasKey || deviceKey)}>
             {busy ? 'بيولّد…' : error ? 'جرّب تاني' : 'ولّد كروت مراجعة'}
           </button>
         )}
-        {!hasKey && error !== 'no-key' ? <p className="caption">التوليد محتاج مفتاح من الإعدادات.</p> : null}
+        {!(hasKey || deviceKey) && error !== 'no-key' ? <p className="caption">التوليد محتاج مفتاح من الإعدادات.</p> : null}
       </section>
     );
   }

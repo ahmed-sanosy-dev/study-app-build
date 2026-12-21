@@ -23,11 +23,15 @@ export function EssayPanel({ sourceId, initialQuestions = [], hasKey = false }) 
   const [questions, setQuestions] = useState(initialQuestions);
   const [open, setOpen] = useState({});
   const [busy, setBusy] = useState(false);
+  // مفتاح الجهاز بيعتبر مفتاح: الزرار بيتفتح بيه حتى لو السيرفر مالوش env.
+  const [deviceKey, setDeviceKey] = useState(false);
   const [error, setError] = useState(hasKey ? '' : 'no-key');
 
   // لو المستخدم حاطط مفتاحه على الجهاز، الحالة الابتدائية مش «مفيش مفتاح».
   useEffect(() => {
-    if (localKey()) setError((current) => (current === 'no-key' ? '' : current));
+    if (!localKey()) return;
+    setDeviceKey(true);
+    setError((current) => (current === 'no-key' ? '' : current));
   }, []);
 
   const generate = useCallback(async () => {
@@ -80,11 +84,11 @@ export function EssayPanel({ sourceId, initialQuestions = [], hasKey = false }) 
             افتح الإعدادات وحط المفتاح
           </Link>
         ) : (
-          <button className="btn btn--primary btn--block" type="button" onClick={generate} disabled={busy || !hasKey}>
+          <button className="btn btn--primary btn--block" type="button" onClick={generate} disabled={busy || !(hasKey || deviceKey)}>
             {busy ? 'بيولّد…' : error ? 'جرّب تاني' : 'ولّد أسئلة مقالية'}
           </button>
         )}
-        {!hasKey && error !== 'no-key' ? <p className="caption">التوليد محتاج مفتاح من الإعدادات.</p> : null}
+        {!(hasKey || deviceKey) && error !== 'no-key' ? <p className="caption">التوليد محتاج مفتاح من الإعدادات.</p> : null}
       </section>
     );
   }

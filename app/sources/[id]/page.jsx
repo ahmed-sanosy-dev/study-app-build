@@ -15,6 +15,7 @@ import { FlashcardsPanel } from '../../../components/generate/flashcards-panel';
 import { EssayPanel } from '../../../components/generate/essay-panel';
 import { ShareText } from '../../../components/share-text';
 import { MindmapPanel } from '../../../components/generate/mindmap-panel';
+import { GenerateHub } from '../../../components/generate/generate-hub';
 import { readMindmap } from '../../../lib/mindmap.mjs';
 import { readEssays } from '../../../lib/essay.mjs';
 import { readCards } from '../../../lib/flashcards.mjs';
@@ -82,13 +83,26 @@ export default async function SourcePage({ params, searchParams }) {
             {textPages.length ? (
               <ShareText title={source.title} text={lectureText} />
             ) : null}
+            {textPages.length ? (
+              <GenerateHub
+                status={{
+                  flashcards: flashcards.cards.length > 0,
+                  essay: essays.questions.length > 0,
+                  mindmap: mindmap.branches.length > 0,
+                }}
+              />
+            ) : null}
+            <div id="panel-quiz" />
             {textPages.length ? <QuizPanel sourceId={source.id} title={source.title} /> : null}
+            <div id="panel-flashcards" />
             {textPages.length ? (
               <FlashcardsPanel sourceId={source.id} initialCards={flashcards.cards} hasKey={hasKey} />
             ) : null}
+            <div id="panel-essay" />
             {textPages.length ? (
               <EssayPanel sourceId={source.id} initialQuestions={essays.questions} hasKey={hasKey} />
             ) : null}
+            <div id="panel-mindmap" />
             {textPages.length ? (
               <MindmapPanel sourceId={source.id} initialMap={mindmap} hasKey={hasKey} />
             ) : null}

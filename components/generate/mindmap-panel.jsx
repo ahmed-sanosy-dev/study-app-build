@@ -28,6 +28,14 @@ export function MindmapPanel({ sourceId, initialMap = { root: '', branches: [] }
     setError((current) => (current === 'no-key' ? '' : current));
   }, []);
 
+  // قسم «ولّد» بيطلب التوليد من هنا.
+  useEffect(() => {
+    const handler = (event) => {
+      if (event?.detail === 'mindmap') generate();
+    };
+    window.addEventListener('study:generate', handler);
+    return () => window.removeEventListener('study:generate', handler);
+  }, [generate]);
   const generate = useCallback(async () => {
     setBusy(true);
     setError('');
@@ -95,30 +103,32 @@ export function MindmapPanel({ sourceId, initialMap = { root: '', branches: [] }
     <section className="card stack" data-testid="mindmap-panel">
       <div className="card__head">
         <h2>خريطة ذهنية</h2>
-        <span className="caption">{map.branches.length} فروع</span>
+        <span className="mindmap__count">{map.branches.length} فروع</span>
       </div>
       <div className="mindmap">
         <div className="mindmap__root" data-testid="mindmap-root">
           {map.root}
         </div>
-        {map.branches.map((branch) => (
-          <div className="mindmap__branch" key={branch.id}>
-            <div className="mindmap__label">
-              {branch.label}
-              <span className="caption"> · صفحة {branch.pageNumber}</span>
-            </div>
-            {branch.children.length ? (
-              <ul className="mindmap__leaves">
-                {branch.children.map((child) => (
-                  <li key={child.id}>
-                    {child.label}
-                    <span className="caption"> · صفحة {child.pageNumber}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </div>
-        ))}
+        <ul className="mindmap__tree">
+          {map.branches.map((branch) => (
+            <li className="mindmap__branch" key={branch.id}>
+              <div className="mindmap__label">
+                {branch.label}
+                <span className="caption"> · صفحة {branch.pageNumber}</span>
+              </div>
+              {branch.children.length ? (
+                <ul className="mindmap__leaves">
+                  {branch.children.map((child) => (
+                    <li key={child.id}>
+                      {child.label}
+                      <span className="caption"> · صفحة {child.pageNumber}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

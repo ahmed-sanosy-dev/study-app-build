@@ -732,7 +732,7 @@ svg { display: block; }
 .flashcard__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 
 /* ---------- الخريطة الذهنية ---------- */
-.mindmap { display: flex; flex-direction: column; gap: 10px; }
+.mindmap { display: flex; flex-direction: column; align-items: stretch; }
 .mindmap__root {
   align-self: flex-start;
   padding: 8px 12px;
@@ -741,12 +741,45 @@ svg { display: block; }
   color: #fff;
   font-weight: var(--fw-title);
 }
-.mindmap__branch {
+.mindmap__count { font-size: var(--fs-xs); color: var(--text-2); }
+
+.mindmap__tree { list-style: none; margin: 0; padding: 0; padding-inline-start: 16px; }
+.mindmap__branch { position: relative; padding-inline-start: 14px; padding-block: 6px; }
+.mindmap__branch::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: -2px;
+  top: 0;
+  bottom: 0;
   border-inline-start: 2px solid var(--border);
-  padding-inline-start: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+}
+.mindmap__branch:first-child::after { top: -12px; }
+.mindmap__branch:last-child::after { bottom: auto; height: 16px; }
+.mindmap__branch::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: -2px;
+  top: 16px;
+  width: 16px;
+  border-top: 2px solid var(--border);
 }
 .mindmap__label { font-weight: var(--fw-title); }
-.mindmap__leaves { margin: 0; padding-inline-start: 18px; display: flex; flex-direction: column; gap: 2px; }
+
+.mindmap__leaves { list-style: none; margin: 4px 0 0; padding-inline-start: 18px; position: relative; }
+.mindmap__leaves::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  bottom: 11px;
+  border-inline-start: 2px solid var(--border);
+}
+.mindmap__leaves li { position: relative; padding-block: 3px; }
+.mindmap__leaves li::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: -18px;
+  top: 12px;
+  width: 14px;
+  border-top: 2px solid var(--border);
+}

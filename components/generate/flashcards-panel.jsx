@@ -41,6 +41,14 @@ export function FlashcardsPanel({ sourceId, initialCards = [], hasKey = false })
     setError((current) => (current === 'no-key' ? '' : current));
   }, []);
 
+  // قسم «ولّد» بيطلب التوليد من هنا.
+  useEffect(() => {
+    const handler = (event) => {
+      if (event?.detail === 'flashcards') generate();
+    };
+    window.addEventListener('study:generate', handler);
+    return () => window.removeEventListener('study:generate', handler);
+  }, [generate]);
   const generate = useCallback(async () => {
     setBusy(true);
     setError('');

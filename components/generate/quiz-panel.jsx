@@ -261,6 +261,15 @@ export function QuizPanel({
   // بنستخدم النداء ده من زرار «ولّد بمستوى تاني» بعد ما المستوى يتغيّر.
   generateRef.current = generate;
 
+  // قسم «ولّد» بيطلب التوليد من هنا.
+  useEffect(() => {
+    const handler = (event) => {
+      if (event?.detail === 'quiz') generateRef.current?.();
+    };
+    window.addEventListener('study:generate', handler);
+    return () => window.removeEventListener('study:generate', handler);
+  }, []);
+
   const resumeTime = formatResume(paused?.resumeAt);
 
   return (

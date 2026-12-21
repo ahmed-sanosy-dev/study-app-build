@@ -105,7 +105,7 @@ export default async function HomePage({ searchParams }) {
               />
             ) : null}
 
-            {forced === 'normal' || forced === undefined ? <CommandBar /> : null}
+            {!forced || forced === 'normal' ? <CommandBar /> : null}
 
             {forced !== 'empty' && recs && recs.length ? (
               <section className="section" data-testid="recs">

@@ -4,6 +4,7 @@
 // بإيد صاحبه بعد ما يشوف الإجابة النموذجية. النتيجة بتتحفظ (سيرفر أو جهاز) وبتترجع
 // بنسبة كل مفهوم وصفحات ترجع لها.
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { pluralizeAr } from '../../lib/ar.mjs';
 import { gradeAnswers, questionKey, summarize } from '../../lib/progress-core.mjs';
 
 const TYPE_LABEL = {

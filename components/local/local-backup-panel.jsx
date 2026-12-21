@@ -2,6 +2,7 @@
 
 // شاشة التصدير والاستيراد: ملف واحد، ونتيجة واضحة بعد كل عملية.
 import { useCallback, useEffect, useState } from 'react';
+import { pluralizeAr } from '../../lib/ar.mjs';
 import { localCounts } from '../../lib/local/db.mjs';
 import { buildBackup, restoreBackup } from '../../lib/local/backup.mjs';
 import { persistStorage } from '../../lib/local/opfs.mjs';

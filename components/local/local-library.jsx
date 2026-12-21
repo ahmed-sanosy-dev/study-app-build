@@ -3,6 +3,7 @@
 // قسم «المكتبة على الجهاز» في شاشة المكتبة: المواد المحلية، إنشاء مادة محلية،
 // والتصدير والاستيراد، وتحذير التخزين. كل ده في المتصفح، مفيش صفوف على السيرفر.
 import { useCallback, useEffect, useState } from 'react';
+import { pluralizeAr } from '../../lib/ar.mjs';
 import Link from 'next/link';
 import { listLocalSubjects, createLocalSubject, localCounts } from '../../lib/local/db.mjs';
 import { buildBackup, restoreBackup } from '../../lib/local/backup.mjs';

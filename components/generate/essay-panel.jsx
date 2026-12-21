@@ -3,6 +3,7 @@
 // الأسئلة المقالية: سؤال مفتوح لكل مفهوم، وكل سؤال ليه «اعرض الإجابة النموذجية».
 // القراءة من المخزن شغالة من غير مفتاح؛ المفتاح للتوليد بس.
 import { useCallback, useEffect, useState } from 'react';
+import { pluralizeAr } from '../../lib/ar.mjs';
 import Link from 'next/link';
 
 // مفتاح المستخدم محفوظ على جهازه (نفس اللي بيتحفظ من الإعدادات) وبيتبعت في هيدر
@@ -111,12 +112,12 @@ export function EssayPanel({ sourceId, initialQuestions = [], hasKey = false }) 
               {item.answer}
             </p>
           ) : (
-            <button className="btn btn--secondary btn--sm" type="button" onClick={() => toggle(item.id)}>
+            <button className="btn btn--secondary btn--sm btn--block" type="button" onClick={() => toggle(item.id)}>
               اعرض الإجابة النموذجية
             </button>
           )}
           {open[item.id] ? (
-            <button className="btn btn--ghost btn--sm" type="button" onClick={() => toggle(item.id)}>
+            <button className="btn btn--secondary btn--sm btn--block" type="button" onClick={() => toggle(item.id)}>
               اخفِ الإجابة
             </button>
           ) : null}

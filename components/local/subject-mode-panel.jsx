@@ -4,6 +4,7 @@
 // وبتسمح بتبديل الوضع، وفي الوضع المختلط بتوري المحاضرات اللي على الجهاز
 // وبتسمح برفع محاضرة جديدة عليه من غير ما تروح للسيرفر.
 import { useCallback, useEffect, useState } from 'react';
+import { pluralizeAr } from '../../lib/ar.mjs';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { setSubjectModeAction } from '../../app/subjects/actions';

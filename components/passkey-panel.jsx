@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { pluralizeAr } from '../lib/ar.mjs';
 import { useRouter } from 'next/navigation';
 import { startRegistration } from '@simplewebauthn/browser';
 

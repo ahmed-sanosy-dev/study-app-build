@@ -108,7 +108,7 @@ export default async function HomePage({ searchParams }) {
               <section className="section" data-testid="recs">
                 <div className="section__head">
                   <h2>توصيات النهاردة</h2>
-                  <span className="caption">{recs.length === 1 ? 'اقتراح واحد' : `${recs.length} اقتراحات`}</span>
+                  <span className="caption">{countPhrase(recs.length, 'suggestion')}</span>
                 </div>
                 <div className="card card--flush">
                   {recs.map((r) => (

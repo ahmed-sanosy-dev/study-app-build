@@ -8,8 +8,8 @@ const password = process.env.CHECK_PASS || 'testtest12';
 const first = async (sql, params = []) => (await query(sql, params))[0];
 
 let userId = (await first('select id from local_users where email = $1', [email]))?.id;
-if (!userId) userId = await createUser({ email, password, fullName: 'CI' });
-await bootstrapUser({ userId, fullName: 'CI', email });
+if (!userId) userId = await createUser({ email, password, fullName: 'أحمد' });
+await bootstrapUser({ userId, fullName: 'أحمد', email });
 
 const teamId = (await first('select team_id from team_members where user_id = $1 limit 1', [userId])).team_id;
 let subject = await first('select id from subjects where team_id = $1 and name = $2 limit 1', [teamId, 'CI']);

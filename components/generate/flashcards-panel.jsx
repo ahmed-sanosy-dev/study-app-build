@@ -10,7 +10,16 @@ import Link from 'next/link';
 function localKey() {
   try {
     const key = (localStorage.getItem('model_key') || '').trim();
-    if (!key) return null;
+    // قسم «ولّد» بيطلب التوليد من هنا.
+  useEffect(() => {
+    const handler = (event) => {
+      if (event?.detail === 'flashcards') generate();
+    };
+    window.addEventListener('study:generate', handler);
+    return () => window.removeEventListener('study:generate', handler);
+  }, [generate]);
+
+  if (!key) return null;
     const provider = (localStorage.getItem('model_provider') || 'gemini').trim() || 'gemini';
     return { key, provider };
   } catch {
@@ -40,15 +49,6 @@ export function FlashcardsPanel({ sourceId, initialCards = [], hasKey = false })
     setDeviceKey(true);
     setError((current) => (current === 'no-key' ? '' : current));
   }, []);
-
-  // قسم «ولّد» بيطلب التوليد من هنا.
-  useEffect(() => {
-    const handler = (event) => {
-      if (event?.detail === 'flashcards') generate();
-    };
-    window.addEventListener('study:generate', handler);
-    return () => window.removeEventListener('study:generate', handler);
-  }, [generate]);
   const generate = useCallback(async () => {
     setBusy(true);
     setError('');
@@ -101,6 +101,15 @@ export function FlashcardsPanel({ sourceId, initialCards = [], hasKey = false })
     const shown = Math.min(index + 1, total);
     return `${shown} من ${total}`;
   }, [index, total]);
+
+  // قسم «ولّد» بيطلب التوليد من هنا.
+  useEffect(() => {
+    const handler = (event) => {
+      if (event?.detail === 'flashcards') generate();
+    };
+    window.addEventListener('study:generate', handler);
+    return () => window.removeEventListener('study:generate', handler);
+  }, [generate]);
 
   if (!total) {
     return (

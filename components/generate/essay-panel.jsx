@@ -11,7 +11,16 @@ import Link from 'next/link';
 function localKey() {
   try {
     const key = (localStorage.getItem('model_key') || '').trim();
-    if (!key) return null;
+    // قسم «ولّد» بيطلب التوليد من هنا.
+  useEffect(() => {
+    const handler = (event) => {
+      if (event?.detail === 'essay') generate();
+    };
+    window.addEventListener('study:generate', handler);
+    return () => window.removeEventListener('study:generate', handler);
+  }, [generate]);
+
+  if (!key) return null;
     const provider = (localStorage.getItem('model_provider') || 'gemini').trim() || 'gemini';
     return { key, provider };
   } catch {
@@ -33,15 +42,6 @@ export function EssayPanel({ sourceId, initialQuestions = [], hasKey = false }) 
     setDeviceKey(true);
     setError((current) => (current === 'no-key' ? '' : current));
   }, []);
-
-  // قسم «ولّد» بيطلب التوليد من هنا.
-  useEffect(() => {
-    const handler = (event) => {
-      if (event?.detail === 'essay') generate();
-    };
-    window.addEventListener('study:generate', handler);
-    return () => window.removeEventListener('study:generate', handler);
-  }, [generate]);
   const generate = useCallback(async () => {
     setBusy(true);
     setError('');
@@ -71,6 +71,15 @@ export function EssayPanel({ sourceId, initialQuestions = [], hasKey = false }) 
   const toggle = useCallback((id) => {
     setOpen((map) => ({ ...map, [id]: !map[id] }));
   }, []);
+
+  // قسم «ولّد» بيطلب التوليد من هنا.
+  useEffect(() => {
+    const handler = (event) => {
+      if (event?.detail === 'essay') generate();
+    };
+    window.addEventListener('study:generate', handler);
+    return () => window.removeEventListener('study:generate', handler);
+  }, [generate]);
 
   if (!questions.length) {
     return (

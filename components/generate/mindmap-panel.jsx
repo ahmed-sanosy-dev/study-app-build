@@ -8,7 +8,16 @@ import Link from 'next/link';
 function localKey() {
   try {
     const key = (localStorage.getItem('model_key') || '').trim();
-    if (!key) return null;
+    // قسم «ولّد» بيطلب التوليد من هنا.
+  useEffect(() => {
+    const handler = (event) => {
+      if (event?.detail === 'mindmap') generate();
+    };
+    window.addEventListener('study:generate', handler);
+    return () => window.removeEventListener('study:generate', handler);
+  }, [generate]);
+
+  if (!key) return null;
     const provider = (localStorage.getItem('model_provider') || 'gemini').trim() || 'gemini';
     return { key, provider };
   } catch {
@@ -27,15 +36,6 @@ export function MindmapPanel({ sourceId, initialMap = { root: '', branches: [] }
     setDeviceKey(true);
     setError((current) => (current === 'no-key' ? '' : current));
   }, []);
-
-  // قسم «ولّد» بيطلب التوليد من هنا.
-  useEffect(() => {
-    const handler = (event) => {
-      if (event?.detail === 'mindmap') generate();
-    };
-    window.addEventListener('study:generate', handler);
-    return () => window.removeEventListener('study:generate', handler);
-  }, [generate]);
   const generate = useCallback(async () => {
     setBusy(true);
     setError('');
@@ -61,6 +61,15 @@ export function MindmapPanel({ sourceId, initialMap = { root: '', branches: [] }
       setBusy(false);
     }
   }, [sourceId]);
+
+  // قسم «ولّد» بيطلب التوليد من هنا.
+  useEffect(() => {
+    const handler = (event) => {
+      if (event?.detail === 'mindmap') generate();
+    };
+    window.addEventListener('study:generate', handler);
+    return () => window.removeEventListener('study:generate', handler);
+  }, [generate]);
 
   if (!map.branches.length) {
     return (

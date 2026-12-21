@@ -17,6 +17,7 @@ import { ShareText } from '../../../components/share-text';
 import { MindmapPanel } from '../../../components/generate/mindmap-panel';
 import { GenerateHub } from '../../../components/generate/generate-hub';
 import { readMindmap } from '../../../lib/mindmap.mjs';
+import { query } from '../../../lib/db.mjs';
 import { readEssays } from '../../../lib/essay.mjs';
 import { readCards } from '../../../lib/flashcards.mjs';
 import { keysFromEnv } from '../../../lib/models/chain.mjs';
@@ -37,6 +38,8 @@ export default async function SourcePage({ params, searchParams }) {
     const flashcards = await readCards({ sourceId: source.id }).catch(() => ({ cards: [] }));
     const essays = await readEssays({ sourceId: source.id }).catch(() => ({ questions: [] }));
     const mindmap = await readMindmap({ sourceId: source.id }).catch(() => ({ root: '', branches: [] }));
+    const quizRows = await query("select 1 from artifacts where source_id = $1 and kind = 'quiz' and status = 'done' limit 1", [source.id]).catch(() => []);
+    const hasQuiz = quizRows.length > 0;
     let fileUrl = null;
     if (source.storage_path) {
       try {
@@ -45,12 +48,12 @@ export default async function SourcePage({ params, searchParams }) {
         fileUrl = null;
       }
     }
-    return { source, pages, fileUrl, flashcards, essays, mindmap };
+    return { source, pages, fileUrl, flashcards, essays, mindmap, hasQuiz };
   });
 
   if (!data) redirect('/library');
 
-  const { source, fileUrl, flashcards, essays, mindmap } = data;
+  const { source, fileUrl, flashcards, essays, mindmap, hasQuiz } = data;
   const envKeys = keysFromEnv();
   const hasKey = !!(envKeys.gemini || envKeys.groq);
   const status = statusOf(source.status, source.empty_pages);
@@ -86,6 +89,7 @@ export default async function SourcePage({ params, searchParams }) {
             {textPages.length ? (
               <GenerateHub
                 status={{
+                  quiz: hasQuiz,
                   flashcards: flashcards.cards.length > 0,
                   essay: essays.questions.length > 0,
                   mindmap: mindmap.branches.length > 0,

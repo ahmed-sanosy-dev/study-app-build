@@ -26,7 +26,7 @@ export default async function SimulatePage({ params }) {
             <div className="row row--flat">
               <div className="row__text">
                 <div className="row__title">قبل ما تبدأ</div>
-                <div className="row__sub">راجع أضعف النقط في المادة في دقيقتين.</div>
+                <div className="row__sub">راجع أضعف النقاط في المادة في دقيقتين.</div>
               </div>
               <Link className="btn btn--secondary btn--sm" href={`/exams/${id}/review`}>
                 راجع قبل الامتحان

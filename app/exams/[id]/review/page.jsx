@@ -28,25 +28,23 @@ export default async function ExamReviewPage({ params }) {
     <AppShell crumb="مراجعة قبل الامتحان" title={exam.subject_name} back="/exams">
       <div className="card muted">
         {left <= 0
-          ? 'الامتحان النهاردة. راجع النقط اللي تحت دي وبس، ومتحاولش تذاكر حاجة جديدة.'
-          : `فاضل ${countPhrase(left, 'day')} على الامتحان. ابدأ بأضعف النقط، وبعدها المحاضرات اللي لسه مافتحتهاش.`}
+          ? 'الامتحان النهاردة. راجع اللي تحت ده وبس، ومتحاولش تذاكر حاجة جديدة.'
+          : `فاضل ${countPhrase(left, 'day')} على الامتحان. دوس على أي نقطة تحت تفتح المحاضرة عند صفحتها.`}
       </div>
 
       <section className="card" data-testid="exam-review-weak">
-        <div className="card__title">أضعف النقط</div>
+        <div className="card__title">أضعف النقاط</div>
         {weak.length === 0 ? (
-          <div className="muted">مفيش نقط ضعف مسجّلة في المادة دي. أول ما تحل كويز وتغلط، هتظهر هنا.</div>
+          <div className="muted">مفيش نقاط ضعف مسجّلة في المادة دي. أول ما تحل كويز وتغلط، هتظهر هنا.</div>
         ) : (
           <ul className="list">
             {weak.map((w, i) => (
               <li className="list__row" key={`${w.source_id}-${w.page_number}-${i}`}>
                 <Link className="list__main" href={`/sources/${w.source_id}`}>
                   <div className="row__title">
-                    <bdi>{w.source_title}</bdi>
+                    <bdi>{w.source_title}</bdi> · صفحة {w.page_number}
                   </div>
-                  <div className="row__sub">
-                    صفحة {w.page_number} · غلطت فيها {countPhrase(w.misses, 'miss')}
-                  </div>
+                  <div className="row__sub">غلطت فيها {countPhrase(w.misses, 'miss')} — افتحها</div>
                 </Link>
               </li>
             ))}
@@ -78,8 +76,12 @@ export default async function ExamReviewPage({ params }) {
         <div className="card__title">محاولاتك في المادة</div>
         <div className="muted">
           {attempts.n === 0
-            ? 'لسه محلتش ولا سؤال في المادة دي.'
-            : `${countPhrase(attempts.n, 'question')} · ${attempts.right} صح`}
+            ? 'لسه محليتش ولا سؤال في المادة دي.'
+            : attempts.sim === attempts.n
+              ? `${countPhrase(attempts.n, 'question')} في محاكاة امتحان · ${attempts.right} صح`
+              : attempts.sim
+                ? `${countPhrase(attempts.n, 'question')} · ${attempts.right} صح · منهم ${countPhrase(attempts.sim, 'question')} في محاكاة`
+                : `${countPhrase(attempts.n, 'question')} · ${attempts.right} صح`}
         </div>
       </section>
 

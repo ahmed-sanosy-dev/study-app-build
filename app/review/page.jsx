@@ -17,7 +17,7 @@ export default async function ReviewPage() {
   const { due, waiting } = data;
 
   return (
-    <AppShell crumb="تقدّمي" title="مراجعة متباعدة">
+    <AppShell crumb="تقدمي" title="مراجعة متباعدة">
       <div className="card muted">
         النقط اللي غلطت فيها بترجع لك على فترات: بعد 4 ساعات لو لسه مش فاكرها، وبعد 3 أيام، وبعدها 7 أيام، وبعدها كل 21 يوم.
       </div>

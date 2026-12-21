@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation';
+import Link from 'next/link';
 import { withUser } from '../../../../lib/auth.mjs';
 import { examQuestions } from '../../../../lib/exam-sim.mjs';
 import { AppShell } from '../../../../components/shell';
@@ -20,7 +21,20 @@ export default async function SimulatePage({ params }) {
   return (
     <AppShell crumb="محاكاة امتحان" title={data.exam?.subject_name || 'امتحان'} back="/exams">
       {data.ok ? (
-        <ExamSim examId={id} exam={data.exam} questions={data.questions} />
+        <>
+          <div className="card card--flush">
+            <div className="row row--flat">
+              <div className="row__text">
+                <div className="row__title">قبل ما تبدأ</div>
+                <div className="row__sub">راجع أضعف النقط في المادة في دقيقتين.</div>
+              </div>
+              <Link className="btn btn--secondary btn--sm" href={`/exams/${id}/review`}>
+                راجع قبل الامتحان
+              </Link>
+            </div>
+          </div>
+          <ExamSim examId={id} exam={data.exam} questions={data.questions} />
+        </>
       ) : (
         <EmptyState
           title="الامتحان مش موجود"

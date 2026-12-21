@@ -40,6 +40,18 @@ await page.type('#email', email);
 await page.type('#password', 'testtest12');
 await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 90000 }), page.click('button[type=submit]')]);
 
+// فحص التكرار: لو صورتين طلعوا نفس المحتوى، اللقطات مش دليل على حاجتين — نفشل بدل ما نسلّم.
+async function assertUniqueShots() {
+  const fs = await import('node:fs');
+  const crypto = await import('node:crypto');
+  const files = fs.readdirSync(out).filter((f) => f.endsWith('.png'));
+  const seen = new Map();
+  for (const f of files) {
+    const h = crypto.createHash('md5').update(fs.readFileSync(`${out}/${f}`)).digest('hex');
+    if (seen.has(h)) throw new Error(`صورتين بنفس المحتوى: ${seen.get(h)} = ${f}`);
+    seen.set(h, f);
+  }
+}
 const shots = [];
 const go = async (path, name, full = false) => {
   const res = await page.goto(base + path, { waitUntil: 'domcontentloaded', timeout: 90000 });
@@ -315,6 +327,14 @@ if (only.includes('flashcards') && source) {
   await new Promise((r) => setTimeout(r, 400));
   await shot('review-2-done');
 
+  // مراجعة قبل الامتحان: من رابط المحاكاة.
+  if (exam) {
+    await page.goto(base + '/exams/' + exam + '/review', { waitUntil: 'networkidle0' });
+    await page.waitForSelector('[data-testid="exam-review-weak"]', { timeout: 20000 });
+    await new Promise((r) => setTimeout(r, 400));
+    await shot('exam-review-1');
+  }
+
   // رجوع لصفحة المحاضرة قبل لقطات الهب والخريطة.
   await page.goto(base + '/sources/' + source, { waitUntil: 'domcontentloaded', timeout: 90000 });
   await page.waitForSelector('[data-testid="generate-hub"]', { timeout: 25000 });
@@ -495,5 +515,6 @@ if (only.includes('flashcards') && emptySource && process.env.SKIP_FAIL !== '1')
   shots.push({ name: 'flashcards-failed', ...failed });
 }
 
+await assertUniqueShots();
 console.log(JSON.stringify({ shots, errs }, null, 2));
 await browser.close();

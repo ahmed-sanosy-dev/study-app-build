@@ -1,13 +1,15 @@
 'use client';
 // كارت مراجعة واحد في المرة: الصفحة والسبب، وزرارين بس — «عرفت» أو «لسه».
 import { useState } from 'react';
+import Link from 'next/link';
+import { countPhrase } from '../lib/count';
 import { useRouter } from 'next/navigation';
 
 export function ReviewPanel({ items }) {
   const router = useRouter();
   const [index, setIndex] = useState(0);
   const [busy, setBusy] = useState(false);
-  const [nextIn, setNextIn] = useState(null);
+  const [answers, setAnswers] = useState([]);
   const item = items[index];
 
   async function answer(known) {
@@ -20,7 +22,7 @@ export function ReviewPanel({ items }) {
         body: JSON.stringify({ id: item.id, known }),
       });
       const json = await res.json();
-      if (json && json.nextInDays !== undefined) setNextIn(json.nextInDays);
+      setAnswers((a) => [...a, { known, nextInDays: json && json.nextInDays !== undefined ? json.nextInDays : null }]);
     } finally {
       setBusy(false);
       setIndex((i) => i + 1);
@@ -28,16 +30,26 @@ export function ReviewPanel({ items }) {
   }
 
   if (!item) {
+    const known = answers.filter((a) => a.known);
+    const missed = answers.filter((a) => !a.known);
+    const knownDays = known.map((a) => a.nextInDays).filter((d) => typeof d === 'number' && d > 0);
+    const soonest = knownDays.length ? Math.min(...knownDays) : null;
     return (
       <section className="card" data-testid="review-done">
         <div className="empty">
           <div className="empty__title">خلصت مراجعة النهاردة</div>
-          <div className="empty__line">
-            {nextIn && nextIn > 0 ? `اللي عرفتّه هيرجع بعد ${nextIn} أيام.` : 'اللي مش فاكره هيرجع بعد 4 ساعات.'}
-          </div>
-          <button type="button" className="btn btn--secondary btn--sm" onClick={() => router.refresh()}>
-            تحديث
-          </button>
+          {known.length ? (
+            <div className="empty__line">
+              {countPhrase(known.length, 'point')}
+              {soonest ? ` هترجع بعد ${countPhrase(soonest, 'day')}` : ' اتحسبت عرفت'}.
+            </div>
+          ) : null}
+          {missed.length ? (
+            <div className="empty__line">{countPhrase(missed.length, 'point')} هترجع بعد 4 ساعات.</div>
+          ) : null}
+          <Link className="btn btn--secondary btn--sm" href="/">
+            رجوع
+          </Link>
         </div>
       </section>
     );

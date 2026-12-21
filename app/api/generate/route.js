@@ -6,7 +6,7 @@
 import { NextResponse } from 'next/server';
 import { withUser } from '../../../lib/auth.mjs';
 import { generateForSource, listStoredLevels, queueGeneration, readStored } from '../../../lib/generate.mjs';
-import { keysFromEnv, runChain } from '../../../lib/models/chain.mjs';
+import { keysFromRequest, runChain } from '../../../lib/models/chain.mjs';
 import { buildGenerationPrompt, normalizeLevel, parseGeneration } from '../../../lib/models/prompt.mjs';
 
 export const runtime = 'nodejs';
@@ -39,7 +39,12 @@ export async function POST(request) {
     return NextResponse.json({ ok: false, error: 'مفيش بيانات' }, { status: 400 });
   }
   const level = normalizeLevel(body?.level);
-  const keys = keysFromEnv();
+  // مفتاح المستخدم من الهيدر، والـenv بديل — والاتنين مش موجودين يعني no-key صريحة
+  // بدل رسالة «الحصة خلصت» اللي بتلخبط لما يكون السبب إن مفيش مفتاح أصلًا.
+  const keys = keysFromRequest(request);
+  if (!keys.gemini && !keys.groq) {
+    return NextResponse.json({ ok: false, code: 'no-key', error: 'محتاج مفتاح موديل من الإعدادات' }, { status: 200 });
+  }
 
   // ---------- الوضع المحلي: الصفحات جاية من المتصفح ----------
   if (Array.isArray(body?.pages) && body.pages.length) {

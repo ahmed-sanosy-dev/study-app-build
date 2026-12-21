@@ -5,8 +5,21 @@
 // نفس اللوحة بتشتغل للمحاضرة اللي على السيرفر وللمحاضرة المحلية: الفرق بس من فين
 // بتيجي الصفحات وفين بيتخزن المخرج.
 import { useCallback, useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { QuizRunner } from './quiz-runner';
 import { pluralizeAr } from '../../lib/ar.mjs';
+
+// مفتاح الجهاز بيتبعت في الهيدر للنداء ده بس (مش في الـbody ولا الـquery).
+function deviceKey() {
+  try {
+    const key = (localStorage.getItem('model_key') || '').trim();
+    if (!key) return null;
+    const provider = (localStorage.getItem('model_provider') || 'gemini').trim() || 'gemini';
+    return { key, provider };
+  } catch {
+    return null;
+  }
+}
 
 const LEVELS = [
   ['light', 'مختصر'],
@@ -194,9 +207,13 @@ export function QuizPanel({
       } else {
         body = { sourceId, level };
       }
+      const device = deviceKey();
       const res = await fetch('/api/generate', {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: {
+          'content-type': 'application/json',
+          ...(device ? { 'x-model-key': device.key, 'x-model-provider': device.provider } : {}),
+        },
         body: JSON.stringify(body),
       });
       const data = await res.json();
@@ -225,7 +242,7 @@ export function QuizPanel({
           setState('paused');
           return;
         }
-        setError(data?.error || 'التوليد ماحصلش');
+        setError(data?.code === 'no-key' ? 'no-key' : data?.error || 'التوليد ماحصلش');
         setState('error');
         return;
       }
@@ -306,7 +323,20 @@ export function QuizPanel({
           </div>
         ) : null}
 
-        {state === 'error' ? <div className="err">{error}</div> : null}
+        {state === 'error' ? (
+          <div className="stack">
+            <div className="err">
+              {error === 'no-key'
+                ? 'التوليد محتاج مفتاح موديل. ضيفه من الإعدادات وارجع.'
+                : error}
+            </div>
+            {error === 'no-key' ? (
+              <Link className="btn btn--secondary btn--block" href="/settings?focus=key">
+                افتح الإعدادات وحط المفتاح
+              </Link>
+            ) : null}
+          </div>
+        ) : null}
 
         {state === 'ready' && result ? (
           <div className="stack" data-testid="quiz-result">

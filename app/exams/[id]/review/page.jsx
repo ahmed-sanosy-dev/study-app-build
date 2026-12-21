@@ -5,6 +5,7 @@ import { examReview } from '../../../../lib/exam-review.mjs';
 import { AppShell } from '../../../../components/shell';
 import { EmptyState } from '../../../../components/states';
 import { countPhrase } from '../../../../lib/count';
+import { ChevronIcon } from '../../../../components/icons';
 
 export const dynamic = 'force-dynamic';
 
@@ -44,8 +45,11 @@ export default async function ExamReviewPage({ params }) {
                   <div className="row__title">
                     <bdi>{w.source_title}</bdi> · صفحة {w.page_number}
                   </div>
-                  <div className="row__sub">غلطت فيها {countPhrase(w.misses, 'miss')} — افتحها</div>
+                  <div className="row__sub">غلطت فيها {countPhrase(w.misses, 'miss')}</div>
                 </Link>
+                <span className="list__go" aria-hidden="true">
+                  <ChevronIcon width={16} height={16} />
+                </span>
               </li>
             ))}
           </ul>
@@ -66,6 +70,9 @@ export default async function ExamReviewPage({ params }) {
                   </div>
                   <div className="row__sub">{countPhrase(s.page_count, 'page')}</div>
                 </Link>
+                <span className="list__go" aria-hidden="true">
+                  <ChevronIcon width={16} height={16} />
+                </span>
               </li>
             ))}
           </ul>

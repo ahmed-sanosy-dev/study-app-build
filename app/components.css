@@ -788,3 +788,8 @@ svg { display: block; }
   width: 14px;
   border-top: 2px solid var(--border);
 }
+
+/* السهم بيقول إن الصف بيتضغط — الصف اللي بيتضغط لازم يبان إنه بيتضغط */
+.list__row { display: flex; align-items: center; gap: var(--s-2); }
+.list__go { color: var(--accent); display: inline-flex; align-items: center; opacity: .75; flex: none; }
+.list__row:hover .list__go, .list__row:focus-within .list__go { opacity: 1; }

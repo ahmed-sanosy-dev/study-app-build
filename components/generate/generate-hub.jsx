@@ -2,7 +2,7 @@
 
 // قسم «ولّد»: مكان واحد لأربع مولدات. الأزرار بتبعت حدث للمكوّن المسؤول
 // وبعدها بتنزّل الشاشة على نتيجته — والجلسات نفسها بتفضل ظاهرة تحت على طول.
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import { CheckIcon } from '../icons';
 
 const ITEMS = [
@@ -12,7 +12,7 @@ const ITEMS = [
   { key: 'mindmap', label: 'خريطة ذهنية', anchor: 'panel-mindmap' },
 ];
 
-export function GenerateHub({ status = {} }) {
+export function GenerateHub({ status = {}, auto = null }) {
   const go = useCallback((item) => {
     try {
       window.dispatchEvent(new CustomEvent('study:generate', { detail: item.key }));
@@ -22,6 +22,16 @@ export function GenerateHub({ status = {} }) {
     const node = document.getElementById(item.anchor);
     if (node) node.scrollIntoView({ block: 'start', behavior: 'smooth' });
   }, []);
+
+  // أمر «كويز <المحاضرة>» بيفتح الصفحة دي ومعاه auto، فبيبدأ التوليد على طول
+  // من غير ما حد يدوس تاني — «تنفيذ بلا سؤال».
+  useEffect(() => {
+    if (!auto) return;
+    const item = ITEMS.find((i) => i.key === auto);
+    if (!item) return;
+    const t = setTimeout(() => go(item), 300);
+    return () => clearTimeout(t);
+  }, [auto, go]);
 
   return (
     <section className="card stack" data-testid="generate-hub">

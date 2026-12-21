@@ -301,6 +301,22 @@ if (only.includes('flashcards') && source) {
     return out;
   });
   // لقطات viewport (مش fullPage) عشان الشريط السفلي الـfixed ميترسمش في نص الصورة.
+  // تنفيذ بلا سؤال: أمر واحد بينفّذ على طول من غير تأكيد.
+  await page.goto(base + '/', { waitUntil: 'networkidle0' });
+  await page.waitForSelector('[data-testid="command-bar"]', { timeout: 20000 });
+  await page.type('[data-testid="command-input"]', 'راجع النهاردة');
+  await page.click('[data-testid="command-run"]');
+  await page.waitForFunction(() => location.pathname === '/review', { timeout: 20000 });
+  await new Promise((r) => setTimeout(r, 600));
+  await shot('command-1-ran');
+  await page.goto(base + '/', { waitUntil: 'networkidle0' });
+  await page.waitForSelector('[data-testid="command-input"]', { timeout: 20000 });
+  await page.type('[data-testid="command-input"]', 'كويز');
+  await page.click('[data-testid="command-run"]');
+  await page.waitForSelector('[data-testid="command-result"]', { timeout: 20000 });
+  await new Promise((r) => setTimeout(r, 500));
+  await shot('command-2-needs-name');
+
   // توصيات النهاردة: من الرئيسية، ولازم القسم يبقى موجود وفيه سطر قبل اللقطة.
   await page.goto(base + '/', { waitUntil: 'networkidle0' });
   await page.waitForSelector('[data-testid="recs"] .row__title', { timeout: 20000 });

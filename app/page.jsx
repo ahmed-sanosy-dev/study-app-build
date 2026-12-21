@@ -7,6 +7,7 @@ import { EmptyState, ErrorState, ScreenSkeleton } from '../components/states';
 import { BellIcon, BookOpenIcon, CalendarIcon, CheckIcon, FileIcon, LibraryIcon, SlidersIcon, UploadIcon } from '../components/icons';
 import { pagesCount, countNoun, countPhrase } from '../lib/count';
 import { recommendations } from '../lib/recommendations';
+import { CommandBar } from '../components/command-bar';
 
 export const dynamic = 'force-dynamic';
 
@@ -103,6 +104,8 @@ export default async function HomePage({ searchParams }) {
                 }
               />
             ) : null}
+
+            {forced === 'normal' || forced === undefined ? <CommandBar /> : null}
 
             {forced !== 'empty' && recs && recs.length ? (
               <section className="section" data-testid="recs">

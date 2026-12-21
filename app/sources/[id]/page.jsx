@@ -88,6 +88,7 @@ export default async function SourcePage({ params, searchParams }) {
             ) : null}
             {textPages.length ? (
               <GenerateHub
+                auto={typeof search.gen === 'string' ? search.gen : null}
                 status={{
                   quiz: hasQuiz,
                   flashcards: flashcards.cards.length > 0,

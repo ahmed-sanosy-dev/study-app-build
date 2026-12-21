@@ -1,0 +1,31 @@
+// جزء 1 (بحساب جاهز): نحط كوكي الجلسة، نحفظ مفتاح وهمي من الإعدادات، ونصوّر الكارت.
+import fs from 'node:fs';
+import puppeteer from 'puppeteer-core';
+const base = process.env.BASE || 'http://localhost:3100';
+const out = process.env.OUT || '/downloads';
+const cookie = fs.readFileSync('/tmp/cookie.txt', 'utf8').trim();
+const browser = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'] });
+const page = await browser.newPage();
+await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+const hide = () => page.evaluate(() => document.querySelectorAll('nextjs-portal').forEach((n) => n.remove()));
+await page.setCookie({ name: 'r0_session', value: cookie, domain: 'localhost', path: '/' });
+await page.goto(base + '/settings', { waitUntil: 'domcontentloaded', timeout: 90000 });
+await new Promise((r) => setTimeout(r, 6000));
+const url = page.url();
+const inputs = await page.$$('input[type=password]');
+if (inputs.length) await inputs[inputs.length - 1].type('AIzaSyTESTKEYnotarealkey0000000000000000');
+const saveBtn = await page.evaluateHandle(() => [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'احفظ على الجهاز'));
+if (saveBtn.asElement()) await saveBtn.asElement().click();
+await new Promise((r) => setTimeout(r, 1200));
+const note = await page.evaluate(() => (document.body.innerText.replace(/\s+/g, ' ').match(/اتحفظ على الجهاز|مش قادرين|لصق المفتاح/) || [])[0]);
+const stored = await page.evaluate(() => ({ len: (localStorage.getItem('model_key') || '').length, p: localStorage.getItem('model_provider') }));
+await page.evaluate(() => {
+  const el = [...document.querySelectorAll('h2')].find((h) => h.textContent.includes('مفتاح الموديل'));
+  if (el) el.scrollIntoView({ block: 'start' });
+});
+await new Promise((r) => setTimeout(r, 500));
+await hide().catch(() => {});
+await page.screenshot({ path: `${out}/key-settings.png` });
+const panel = await page.evaluate(() => (document.body.innerText.replace(/\s+/g, ' ').match(/مفتاح الموديل.{0,220}/) || [])[0]);
+console.log(JSON.stringify({ url, inputs: inputs.length, note, stored, panel }, null, 2));
+await browser.close();

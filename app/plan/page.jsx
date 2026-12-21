@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { withUser } from '../../lib/auth.mjs';
 import { myTeam } from '../../lib/repo.mjs';
 import { listPlans, planItems, nearestExam } from '../../lib/repo.mjs';
-import { generatePlanAction } from './actions';
+import { generatePlanAction, rescheduleAction, rescueAction, toggleItemAction } from './actions';
 import { AppShell } from '../../components/shell';
 import { EmptyState, ErrorState, ScreenSkeleton } from '../../components/states';
 import { CalendarIcon, CheckIcon } from '../../components/icons';
@@ -48,7 +48,6 @@ export default async function PlanPage({ searchParams }) {
         <div className="desk-grid">
           <div className="desk-col desk-col--main stack">
             {search.error ? <div className="card muted">{String(search.error)}</div> : null}
-            {search.saved === 'plan' ? <div className="card muted">الخطة اتولّدت من أقرب امتحان.</div> : null}
 
             {data.nearest ? (
               <div className="card stack">
@@ -61,7 +60,12 @@ export default async function PlanPage({ searchParams }) {
                     {plans.length === 0 ? 'ولّد الخطة' : 'أعد الجدولة'}
                   </button>
                 </form>
-                <Link className="btn btn--ghost btn--block" href="/exams">
+                <form action={rescueAction}>
+                  <button className="btn btn--secondary btn--block" type="submit">
+                    خطة إنقاذ
+                  </button>
+                </form>
+                <Link className="btn btn--secondary btn--block" href="/exams">
                   امتحاناتك
                 </Link>
               </div>
@@ -77,6 +81,11 @@ export default async function PlanPage({ searchParams }) {
                 }
               />
             )}
+
+            {search.saved === 'plan' ? <div className="card muted">الخطة اتولّدت من أقرب امتحان.</div> : null}
+            {search.saved === 'reschedule' ? <div className="card muted">الباقي اتوزع تاني على الأيام اللي فاضلة.</div> : null}
+            {search.saved === 'rescue' ? <div className="card muted">خطة الإنقاذ اتولّدت.</div> : null}
+            {search.warning ? <div className="card muted">{String(search.warning)}</div> : null}
 
             {plans.length === 0 ? (
               <EmptyState
@@ -103,6 +112,12 @@ export default async function PlanPage({ searchParams }) {
                   </span>
                 </div>
                 <div className="card">
+                  <form action={rescheduleAction} style={{ marginBlockEnd: 14 }}>
+                    <input type="hidden" name="plan_id" value={plan.id} />
+                    <button className="btn btn--secondary btn--sm btn--block" type="submit">
+                      وزّع الباقي على الأيام الفاضلة
+                    </button>
+                  </form>
                   <div className="progress">
                     <i style={{ inlineSize: Math.max(percent, 2) + '%' }} />
                   </div>
@@ -112,9 +127,17 @@ export default async function PlanPage({ searchParams }) {
                     ) : (
                       plan.items_list.map((item) => (
                         <div className="row row--flat" key={item.id}>
-                          <span className={'checkbox' + (item.done ? ' is-done' : '')}>
-                            {item.done ? <CheckIcon /> : null}
-                          </span>
+                          <form action={toggleItemAction}>
+                            <input type="hidden" name="item_id" value={item.id} />
+                            <input type="hidden" name="done" value={item.done ? '0' : '1'} />
+                            <button
+                              className={'checkbox' + (item.done ? ' is-done' : '')}
+                              type="submit"
+                              aria-label={item.done ? 'رجّع البند' : 'علّم كخلص'}
+                            >
+                              {item.done ? <CheckIcon /> : null}
+                            </button>
+                          </form>
                           <div className="row__text">
                             <div className="row__title">{item.activity || 'مذاكرة'}</div>
                             <div className="row__sub">
@@ -135,7 +158,7 @@ export default async function PlanPage({ searchParams }) {
           <div className="desk-col desk-col--aside stack">
             <section className="section section--flush">
               <div className="section__head">
-                <h2>الخطة</h2>
+                <h2>ملخص</h2>
               </div>
               <div className="card">
                 <div className="stats">

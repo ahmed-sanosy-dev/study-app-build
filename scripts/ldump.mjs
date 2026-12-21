@@ -1,0 +1,10 @@
+import pg from 'pg';
+const c = new pg.Client({ connectionString: 'postgres://postgres@127.0.0.1:5434/postgres' });
+await c.connect();
+const idx = await c.query("select tablename, indexname, indexdef from pg_indexes where schemaname='public' order by 1,2");
+const fn = await c.query("select p.proname, pg_get_function_identity_arguments(p.oid) args, pg_get_functiondef(p.oid) def from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' order by 1");
+import fs from 'fs';
+fs.writeFileSync('/tmp/localidx.json', JSON.stringify(idx.rows));
+fs.writeFileSync('/tmp/localfn.json', JSON.stringify(fn.rows));
+console.log('idx', idx.rows.length, 'fn', fn.rows.length);
+await c.end();

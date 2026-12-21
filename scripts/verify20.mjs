@@ -1,0 +1,11 @@
+import { PGlite } from '@electric-sql/pglite';
+import fs from 'node:fs';
+const db = new PGlite('/tmp/pg23');
+await db.waitReady;
+const cols = (await db.query("select table_name t, column_name c, data_type dt, is_nullable n, coalesce(column_default,'-') d from information_schema.columns where table_schema='public'")).rows;
+const cons = (await db.query("select c.relname t, co.conname n, pg_get_constraintdef(co.oid) d from pg_constraint co join pg_class c on c.oid=co.conrelid join pg_namespace ns on ns.oid=c.relnamespace where ns.nspname='public' and co.contype <> 'n'")).rows;
+const idx = (await db.query("select tablename t, indexname n, indexdef d from pg_indexes where schemaname='public'")).rows;
+const fn = (await db.query("select p.proname n, pg_get_function_identity_arguments(p.oid) a from pg_proc p join pg_namespace ns on ns.oid=p.pronamespace where ns.nspname='public'")).rows;
+fs.writeFileSync('/tmp/v23.json', JSON.stringify({ cols, cons, idx, fn }));
+console.log('cols', cols.length, 'cons', cons.length, 'idx', idx.length, 'fn', fn.length);
+await db.close();

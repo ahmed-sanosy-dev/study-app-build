@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { getUser } from '../../lib/auth.mjs';
 import { AlertIcon } from '../../components/icons';
 import { APP_NAME } from '../../lib/app-identity.mjs';
+import PasskeyLogin from '../../components/passkey-login';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,6 +13,8 @@ export default async function LoginPage({ searchParams }) {
   const search = (await searchParams) || {};
   const error = search.error ? 'الإيميل أو كلمة السر غلط' : null;
   const note = search.confirm ? 'اتعمل الحساب. افتح بريدك وأكد الحساب الأول، وبعدها ادخل.' : null;
+  const done = search.deleted ? 'اتمسح حسابك.' : null;
+  const guestError = search.error === 'guest' ? 'الدخول كضيف مش مفعّل على السيرفر دلوقتي.' : null;
 
   return (
     <div className="app">
@@ -21,6 +24,14 @@ export default async function LoginPage({ searchParams }) {
             <div className="display">{APP_NAME}</div>
             <p className="lead mt-2">ادخل ببريدك وكلمة السر.</p>
           </header>
+
+          {note || done || guestError ? (
+            <div className="card muted stack--tight">
+              {note ? <p className="small">{note}</p> : null}
+              {done ? <p className="small">{done}</p> : null}
+              {guestError ? <p className="small">{guestError}</p> : null}
+            </div>
+          ) : null}
 
           <form action="/api/auth/signin" method="post" className="card stack" noValidate>
             <div className="field">
@@ -43,9 +54,22 @@ export default async function LoginPage({ searchParams }) {
                 <span className="hint">8 حروف على الأقل</span>
               )}
             </div>
-            {note ? <p className="small">{note}</p> : null}
             <button className="btn btn--primary btn--block" type="submit">
               دخول
+            </button>
+          </form>
+
+          <div className="card stack">
+            <div className="row__title">بمفتاح الجهاز</div>
+            <p className="small">لو سجلت مفتاح من الإعدادات، تدخل ببصمة أو وش الجهاز.</p>
+            <PasskeyLogin />
+          </div>
+
+          <form action="/api/auth/guest" method="post" className="card stack">
+            <div className="row__title">من غير حساب</div>
+            <p className="small">حساب ضيف مؤقت، من غير بريد ولا كلمة سر، بيتمسح بعد ٧ أيام.</p>
+            <button className="btn btn--secondary btn--block" type="submit">
+              دخول كضيف
             </button>
           </form>
 

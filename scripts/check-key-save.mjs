@@ -1,0 +1,34 @@
+// جزء 1: حفظ المفتاح من الإعدادات + لقطة للكارت.
+import puppeteer from 'puppeteer-core';
+const base = process.env.BASE || 'http://localhost:3100';
+const out = process.env.OUT || '/downloads';
+const email = process.env.EMAIL;
+const browser = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'] });
+const page = await browser.newPage();
+await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+const hide = () => page.evaluate(() => document.querySelectorAll('nextjs-portal').forEach((n) => n.remove()));
+await page.goto(base + '/login', { waitUntil: 'domcontentloaded', timeout: 90000 });
+await page.type('#email', email);
+await page.type('#password', 'testtest12');
+await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 90000 }), page.click('button[type=submit]')]);
+await page.goto(base + '/settings', { waitUntil: 'domcontentloaded', timeout: 90000 });
+await new Promise((r) => setTimeout(r, 3500));
+console.log('URL', page.url(), 'len', (await page.content()).length);
+console.log('BODY', (await page.evaluate(() => document.body.innerText.replace(/\s+/g,' '))).slice(0,200));
+const inputs = await page.$$('input[type=password]');
+const keyInput = inputs[inputs.length - 1];
+await keyInput.type('AIzaSyTESTKEYnotarealkey0000000000000000');
+const saveBtn = await page.evaluateHandle(() => [...document.querySelectorAll('button')].find((b) => b.textContent.trim().includes('احفظ')));
+await saveBtn.asElement().click();
+await new Promise((r) => setTimeout(r, 800));
+const stored = await page.evaluate(() => ({ k: (localStorage.getItem('model_key') || '').slice(0, 8), len: (localStorage.getItem('model_key') || '').length, p: localStorage.getItem('model_provider') }));
+await page.evaluate(() => {
+  const el = [...document.querySelectorAll('h2')].find((h) => h.textContent.includes('مفتاح الموديل'));
+  if (el) el.scrollIntoView({ block: 'start' });
+});
+await new Promise((r) => setTimeout(r, 500));
+await hide().catch(() => {});
+await page.screenshot({ path: `${out}/key-settings.png` });
+const panel = await page.evaluate(() => document.body.innerText.replace(/\s+/g, ' ').match(/مفتاح الموديل.{0,260}/));
+console.log(JSON.stringify({ stored, panel }, null, 2));
+await browser.close();

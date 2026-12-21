@@ -3,8 +3,6 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { withUser } from '../../lib/auth.mjs';
 import { myTeam, getSource, moveSource, copySource, deleteSource } from '../../lib/repo.mjs';
-import { extractSource } from '../../lib/extract.mjs';
-import { runOcrChunk, runOcrSecondPass } from '../../lib/ocr-run.mjs';
 import { keysFromEnv } from '../../lib/models/chain.mjs';
 import { deleteObject } from '../../lib/storage.mjs';
 
@@ -15,6 +13,9 @@ export async function extractSourceAction({ sourceId }) {
     if (!team) return { ok: false, error: 'مفيش فريق للحساب ده.' };
     const source = await getSource({ userId: user.id, teamId: team.id, id: sourceId });
     if (!source) return { ok: false, error: 'المحاضرة مش موجودة.' };
+    // تحميل متأخر: pdfjs/mupdf وتيرسريكت بيسحبوا WASM وقت الاستيراد،
+    // وده بيعلّق رندر الصفحة لو اتحمّلوا مع الموديول.
+    const { extractSource } = await import('../../lib/extract.mjs');
     return extractSource({ sourceId: source.id });
   });
   revalidatePath('/sources/' + sourceId);
@@ -38,6 +39,7 @@ export async function ocrFormAction(formData) {
       if (!team) return { ok: false, code: 'no-team' };
       const source = await getSource({ userId: user.id, teamId: team.id, id: sourceId });
       if (!source) return { ok: false, code: 'missing' };
+      const { runOcrChunk } = await import('../../lib/ocr-run.mjs');
       return runOcrChunk({ sourceId: source.id, chunk: 3, deadlineMs: Math.min(left, 20000) });
     });
     if (!out || !out.ok) {
@@ -105,6 +107,7 @@ export async function secondPassFormAction(formData) {
     if (!team) return { ok: false, code: 'no-team' };
     const source = await getSource({ userId: user.id, teamId: team.id, id: sourceId });
     if (!source) return { ok: false, code: 'missing' };
+    const { runOcrSecondPass } = await import('../../lib/ocr-run.mjs');
     return runOcrSecondPass({ sourceId: source.id, chunk: 3, keys: keysFromEnv() });
   });
   if (result === null) redirect('/login');

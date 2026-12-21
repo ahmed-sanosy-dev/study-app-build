@@ -149,7 +149,7 @@ export default function LocalLibrary() {
       <div className="section__head">
         <h2>على الجهاز</h2>
         <span className="caption">
-          {counts ? counts.subjects + ' مادة · ' + counts.sources + ' محاضرة' : 'بيتحمّل'}
+          {counts ? counts.subjects + ' مادة · ' + counts.sources + ' محاضرة' : 'بيتحمّل المكتبة المحلية…'}
         </span>
       </div>
 

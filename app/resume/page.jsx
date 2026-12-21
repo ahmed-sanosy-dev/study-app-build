@@ -36,7 +36,7 @@ export default async function ResumePage() {
                 <Link className="list__main" href={`/sources/${s.id}`}>
                   <div className="row__title">{s.title}</div>
                   <div className="row__sub">
-                    {s.status === 'ready' ? 'الصفحات اتقرت' : `الحالة: ${s.status}`}
+                    {s.status === 'extracted' ? 'الصفحات اتقرت' : `الحالة: ${s.status}`}
                     {s.pending_review ? ` · ${s.pending_review} صفحة محتاجة تأكيد` : ''}
                   </div>
                 </Link>

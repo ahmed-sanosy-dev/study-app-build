@@ -16,6 +16,8 @@ const RUNTIME_FILES = [
 const nextConfig = {
   // الساندبوكس بيموت لو أكتر من عامل بناء واحد
   experimental: { cpus: 1 },
+  // شارة التطوير بتغطي الزاوية في اللقطات، ومش موجودة في الإنتاج أصلًا.
+  devIndicators: false,
   // PGlite بيشتغل WebAssembly، فبيتحمّل كحزمة سيرفر مش بيتبندل
   serverExternalPackages: ['@electric-sql/pglite', 'pg', 'pdfjs-dist', 'mupdf', 'tesseract.js'],
   // الـOCR بيتنادى من مسار الـAPI ومن أكشن شاشة المحاضرة، فالاتنين محتاجين نفس الملفات

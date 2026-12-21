@@ -1,0 +1,13 @@
+import { getSource, listSourcePages, myTeam } from '../lib/repo.mjs';
+import { signedUrl } from '../lib/storage.mjs';
+const id = '78486df8-7bae-47d5-9480-aa544bb60640';
+const userId = '9d107010-d97f-4780-8c0e-9316ac739a1b';
+const t = async (n, f) => { const s = Date.now(); const r = await f(); console.log(n, (Date.now() - s) + 'ms'); return r; };
+const team = await t('myTeam', () => myTeam(userId));
+console.log('team', team && team.id);
+const source = await t('getSource', () => getSource({ userId, teamId: team.id, id }));
+console.log('source', !!source, source && source.storage_path);
+const pages = await t('listSourcePages', () => listSourcePages({ sourceId: id }));
+console.log('pages', pages.length);
+if (source && source.storage_path) await t('signedUrl', () => signedUrl(source.storage_path, 300).catch((e) => 'ERR ' + e.message));
+process.exit(0);

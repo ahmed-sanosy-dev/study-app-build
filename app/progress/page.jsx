@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { withUser } from '../../lib/auth.mjs';
 import { myTeam } from '../../lib/repo.mjs';
 import { progressOverview } from '../../lib/progress-overview.mjs';
+import { timeReport } from '../../lib/time-report.mjs';
 import { AppShell } from '../../components/shell';
 import { EmptyState } from '../../components/states';
 
@@ -13,16 +14,25 @@ function pct(part, whole) {
   return Math.round((part / whole) * 100);
 }
 
+const MONTHS_AR = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+
+function dayLabel(value) {
+  const d = new Date(value + 'T00:00:00');
+  if (Number.isNaN(d.getTime())) return String(value);
+  return `${d.getDate()} ${MONTHS_AR[d.getMonth()]}`;
+}
+
 export default async function ProgressPage() {
   const data = await withUser(async (user) => {
     const team = await myTeam(user.id);
-    if (!team) return { user, team: null, overview: null };
+    if (!team) return { user, team: null, overview: null, time: null };
     const overview = await progressOverview({ userId: user.id, teamId: team.id });
-    return { user, team, overview };
+    const time = await timeReport({ userId: user.id });
+    return { user, team, overview, time };
   });
 
   if (!data) redirect('/login');
-  const { overview } = data;
+  const { overview, time } = data;
   const totals = overview?.totals || { lectures: 0, pages: 0, attempts: 0, correct: 0, weak: 0, due: 0 };
 
   return (
@@ -63,7 +73,7 @@ export default async function ProgressPage() {
       </section>
 
       <section className="card">
-        <div className="card__title">ابدأ بإيه</div>
+        <div className="card__title">ابدأ بيه</div>
         {overview?.untouched?.length ? (
           <ul className="list">
             {overview.untouched.map((s) => (
@@ -71,7 +81,7 @@ export default async function ProgressPage() {
                 <Link className="list__main" href={`/sources/${s.id}`}>
                   <div className="row__title">محاضرة لسه مااتذاكرتش</div>
                   <div className="row__sub">
-                    «{s.title}» {s.page_count} صفحة ومفيش عليها أي إجابة.
+                    {s.title} · {s.page_count} صفحة · مفيش عليها إجابة
                   </div>
                 </Link>
                 <Link className="btn btn--secondary btn--sm" href={`/sources/${s.id}`}>
@@ -109,6 +119,70 @@ export default async function ProgressPage() {
           </ul>
         ) : (
           <div className="muted">مفيش مواد لسه.</div>
+        )}
+      </section>
+
+      <section className="card">
+        <div className="card__title">الوقت — آخر {time?.days || 14} يوم</div>
+        {!time || time.totals.sessions_all === 0 ? (
+          <EmptyState
+            title="مفيش وقت مسجل لسه"
+            line="الوقت بيتحسب من جلسات المذاكرة الحقيقية: أول ما تحل كويز أو امتحان، الدقايق بتظهر هنا."
+          />
+        ) : (
+          <>
+            <div className="stats">
+              <div className="stat">
+                <div className="stat__n">{time.totals.minutes_week}</div>
+                <div className="stat__l">دقيقة آخر ٧ أيام</div>
+              </div>
+              <div className="stat">
+                <div className="stat__n">{time.totals.minutes_today}</div>
+                <div className="stat__l">دقيقة النهارده</div>
+              </div>
+            </div>
+            <div className="stats mt-3">
+              <div className="stat">
+                <div className="stat__n">{time.totals.average_per_active_day}</div>
+                <div className="stat__l">متوسط اليوم اللي بتذاكر فيه</div>
+              </div>
+              <div className="stat">
+                <div className="stat__n">{time.totals.active_days}</div>
+                <div className="stat__l">أيام فيها مذاكرة</div>
+              </div>
+            </div>
+
+            <div className="stack mt-3">
+              {time.byDay.map((d) => (
+                <div className="row row--flat" key={d.day}>
+                  <div className="row__text">
+                    <div className="row__title">{dayLabel(d.day)}</div>
+                    <div className="row__sub">
+                      {d.minutes} دقيقة · {d.sessions} جلسة
+                    </div>
+                  </div>
+                  <div className="progress" style={{ inlineSize: 96 }}>
+                    <i style={{ inlineSize: Math.max(d.share, d.minutes ? 4 : 0) + '%' }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {time.bySubject.length ? (
+              <ul className="list mt-3">
+                {time.bySubject.map((s) => (
+                  <li key={s.name} className="list__row">
+                    <div className="list__main">
+                      <div className="row__title">{s.name}</div>
+                      <div className="row__sub">
+                        {s.minutes} دقيقة · {s.sessions} جلسة
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </>
         )}
       </section>
 

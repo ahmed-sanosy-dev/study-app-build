@@ -323,8 +323,15 @@ if (only.includes('flashcards') && source) {
   await page.waitForSelector('[data-testid="drive-files"]', { timeout: 20000 });
   await new Promise((r) => setTimeout(r, 400));
   await shot('drive-2-files');
-  await page.click('[data-testid="drive-import"] button');
-  await page.waitForSelector('[data-testid="drive-import-result"]', { timeout: 90000 });
+  // الفولدر ممكن يكون اتستورد قبل كده: الزرار بيختفي وبيتحول لسطر.
+  const importBtn = await page.$('[data-testid="drive-import"] button');
+  if (importBtn) {
+    await importBtn.click();
+    await page.waitForSelector('[data-testid="drive-import-result"]', { timeout: 90000 });
+  } else {
+    const done = await page.evaluate(() => document.querySelector('[data-testid="drive-import"]')?.innerText || '');
+    if (!/اتستورد/.test(done)) throw new Error('import button missing and no imported line');
+  }
   await new Promise((r) => setTimeout(r, 400));
   await shot('drive-3-imported');
   // تكملة الناقص: بعد الاستيراد، الفولدر بيقول إيه اللي ناقص وبيصلحه.

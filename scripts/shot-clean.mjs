@@ -301,6 +301,17 @@ if (only.includes('flashcards') && source) {
     return out;
   });
   // لقطات viewport (مش fullPage) عشان الشريط السفلي الـfixed ميترسمش في نص الصورة.
+  // تصدير Google Doc من صفحة المحاضرة.
+  await page.goto(base + '/sources/' + source, { waitUntil: 'networkidle0' });
+  await page.waitForSelector('[data-testid="drive-export"]', { timeout: 20000 });
+  await page.evaluate(() => document.querySelector('[data-testid="drive-export"]')?.scrollIntoView({ block: 'center' }));
+  await new Promise((r) => setTimeout(r, 400));
+  await shot('export-1-button');
+  await page.click('[data-testid="drive-export"] button');
+  await page.waitForSelector('[data-testid="drive-export-result"]', { timeout: 60000 });
+  await new Promise((r) => setTimeout(r, 400));
+  await shot('export-2-done');
+
   // فولدرات درايف: القايمة، ملفات فولدر، والاستيراد نفسه.
   await page.goto(base + '/drive', { waitUntil: 'networkidle0' });
   await page.waitForSelector('[data-testid="drive-folders"]', { timeout: 20000 });

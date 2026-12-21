@@ -22,13 +22,13 @@ export default async function DrivePage({ searchParams }) {
     const mode = driveMode();
     const folders = mode === 'off' ? [] : (await listFolders({ userId: user.id })).folders;
     const files = folderId ? (await listPdfs({ userId: user.id, folderId })).files : [];
-    const gaps = folderId
-      ? (await folderGaps({ userId: user.id, teamId: team.id, fileNames: files.map((f) => f.name) })).gaps
-      : [];
-    return { cred, mode, folders, files, gaps };
+    const gapInfo = folderId
+      ? await folderGaps({ userId: user.id, teamId: team.id, fileNames: files.map((f) => f.name) })
+      : { gaps: [], imported: 0 };
+    return { cred, mode, folders, files, gaps: gapInfo.gaps, imported: gapInfo.imported };
   });
   if (!data) redirect('/login');
-  const { cred, mode, folders, files, gaps } = data;
+  const { cred, mode, folders, files, gaps, imported } = data;
   const folderName = folderId ? folders.find((f) => f.id === folderId)?.name || 'الفولدر' : null;
   const config = driveConfig();
 
@@ -90,7 +90,13 @@ export default async function DrivePage({ searchParams }) {
               ))}
             </ul>
           )}
-          {files.length ? <DriveImport folderId={folderId} count={countPhrase(files.length, 'file')} /> : null}
+          {files.length ? (
+            <DriveImport
+              folderId={folderId}
+              count={countPhrase(files.length, 'file')}
+              remaining={Math.max(0, files.length - (imported || 0))}
+            />
+          ) : null}
           {gaps.length ? (
             <div className="stack" data-testid="drive-gaps">
               <div className="muted">

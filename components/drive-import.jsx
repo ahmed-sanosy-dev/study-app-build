@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-export function DriveImport({ folderId, count }) {
+export function DriveImport({ folderId, count, remaining = null }) {
   const router = useRouter();
   const [state, setState] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -29,7 +29,9 @@ export function DriveImport({ folderId, count }) {
 
   return (
     <div className="stack" data-testid="drive-import">
-      {state?.ok && state.imported > 0 ? (
+      {remaining === 0 ? (
+        <div className="muted">اتستورد الفولدر — كل ملفاته بقت في المكتبة.</div>
+      ) : state?.ok && state.imported > 0 ? (
         <div className="muted">اتستورد الفولدر.</div>
       ) : (
         <button type="button" className="btn btn--primary btn--sm" onClick={run} disabled={busy}>

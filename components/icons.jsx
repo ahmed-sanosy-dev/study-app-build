@@ -17,10 +17,14 @@ export function HomeIcon(props) {
   );
 }
 
+// مكتبة: رفّ عليه كتب بأطوال مختلفة وكتاب مايل — مش شريطين متساويين (ده رمز إيقاف).
 export function LibraryIcon(props) {
   return (
     <svg {...base} {...props}>
-      <path d="M5 4h5v16H5zM14 4h5v16h-5z" />
+      <path d="M4 4.5h3.5V19H4z" />
+      <path d="M9.5 6.5H13V19H9.5z" />
+      <path d="M15 5.2l3.2 1.1 3.3 12.1-3.2 1.1z" />
+      <path d="M3 21h18" />
     </svg>
   );
 }

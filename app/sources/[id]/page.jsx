@@ -260,7 +260,7 @@ export default async function SourcePage({ params, searchParams }) {
             </div>
 
             <div className="card stack">
-              <div className="row__title">المكتبتين</div>
+              <div className="row__title">النقل بين المكتبتين</div>
               <form action={moveSourceAction}>
                 <input type="hidden" name="source_id" value={source.id} />
                 <input type="hidden" name="scope" value={source.scope === 'private' ? 'team' : 'private'} />

@@ -289,11 +289,15 @@ if (only.includes('flashcards') && source) {
     return out;
   });
   // لقطات viewport (مش fullPage) عشان الشريط السفلي الـfixed ميترسمش في نص الصورة.
-  // توصيات النهاردة: لازم القسم يبقى موجود وفيه سطر واحد على الأقل قبل اللقطة.
+  // توصيات النهاردة: من الرئيسية، ولازم القسم يبقى موجود وفيه سطر قبل اللقطة.
   await page.goto(base + '/', { waitUntil: 'networkidle0' });
   await page.waitForSelector('[data-testid="recs"] .row__title', { timeout: 20000 });
   const recCount = await page.evaluate(() => document.querySelectorAll('[data-testid="recs"] .row').length);
   if (!recCount) throw new Error('recs section empty');
+  await page.evaluate(() => document.querySelector('[data-testid="recs"]')?.scrollIntoView({ block: 'center' }));
+  await new Promise((r) => setTimeout(r, 500));
+  await shot('recs-1');
+
   // المراجعة المتباعدة: كارت، إجابة، وشاشة الخلاص.
   await page.goto(base + '/review', { waitUntil: 'networkidle0' });
   await page.waitForSelector('[data-testid="review-card"]', { timeout: 20000 });
@@ -310,9 +314,11 @@ if (only.includes('flashcards') && source) {
   await page.waitForSelector('[data-testid="review-done"]', { timeout: 15000 });
   await new Promise((r) => setTimeout(r, 400));
   await shot('review-2-done');
-  await page.evaluate(() => document.querySelector('[data-testid="recs"]')?.scrollIntoView({ block: 'center' }));
-  await new Promise((r) => setTimeout(r, 500));
-  await shot('recs-1');
+
+  // رجوع لصفحة المحاضرة قبل لقطات الهب والخريطة.
+  await page.goto(base + '/sources/' + source, { waitUntil: 'domcontentloaded', timeout: 90000 });
+  await page.waitForSelector('[data-testid="generate-hub"]', { timeout: 25000 });
+  await new Promise((r) => setTimeout(r, 800));
   await page.evaluate(() => document.querySelector('[data-testid="generate-hub"]')?.scrollIntoView({ block: 'center' }));
   await new Promise((r) => setTimeout(r, 500));
   await shot('hub-1');

@@ -135,10 +135,77 @@ if (only.includes('flashcards') && emptySource) {
       return a ? a.getAttribute('href') : '';
     });
     await shot('flash-4-nokey');
+    // الزرار لازم يوصل للإعدادات ويفوكس على خانة المفتاح.
+    if (empty.settingsHref) {
+      await page.goto(base + empty.settingsHref, { waitUntil: 'domcontentloaded', timeout: 90000 });
+      await page.waitForSelector('#model-key', { timeout: 30000 });
+      await new Promise((r) => setTimeout(r, 900));
+      empty.focusId = await page.evaluate(() => document.activeElement && document.activeElement.id);
+      empty.keyVisible = await page.evaluate(() => {
+        const n = document.querySelector('#model-key');
+        if (!n) return false;
+        const r = n.getBoundingClientRect();
+        return r.top >= -4 && r.bottom <= window.innerHeight + 4;
+      });
+      await shot('flash-6-settings-focus');
+    }
   } catch (e) {
     empty.error = String(e.message).slice(0, 160);
   }
   shots.push({ name: 'flashcards-empty', path: '/sources/' + emptySource, ...empty });
+}
+
+// الحالة التالتة: مفتاح موجود بس التوليد فشل (مفتاح غلط). بنشغّل سيرفر تاني
+// بنفس البناء بمفتاح غلط، فالفشل جاي من المزوّد نفسه مش من محاكاة في المتصفح.
+if (only.includes('flashcards') && emptySource && process.env.SKIP_FAIL !== '1') {
+  const { spawn } = await import('node:child_process');
+  const port = 3101;
+  const failBase = 'http://localhost:' + port;
+  const srv = spawn('npx', ['next', 'start', '-p', String(port)], {
+    env: { ...process.env, GEMINI_API_KEY: 'invalid-key-ci-fail', GROQ_API_KEY: '' },
+    stdio: 'ignore',
+  });
+  const failed = { path: '/sources/' + emptySource, server: failBase };
+  try {
+    const up = Date.now();
+    while (Date.now() - up < 90000) {
+      try {
+        const r = await fetch(failBase + '/login');
+        if (r.ok) break;
+      } catch {}
+      await new Promise((r) => setTimeout(r, 1000));
+    }
+    failed.upAfterSec = Math.round((Date.now() - up) / 1000);
+    await page.goto(failBase + '/sources/' + emptySource, { waitUntil: 'domcontentloaded', timeout: 90000 });
+    await page.waitForFunction(
+      () => [...document.querySelectorAll('button')].some((b) => b.textContent.trim() === 'ولّد كروت مراجعة'),
+      { timeout: 30000 },
+    );
+    for (const b of await page.$$('button')) {
+      const t = await page.evaluate((el) => el.textContent.trim(), b);
+      if (t === 'ولّد كروت مراجعة') { await b.click(); break; }
+    }
+    await page.waitForFunction(
+      () => [...document.querySelectorAll('button')].some((b) => b.textContent.trim() === 'جرّب تاني'),
+      { timeout: 60000 },
+    );
+    failed.retryButton = true;
+    failed.message = await page.evaluate(() => {
+      const h = [...document.querySelectorAll('.card h2')].find((n) => n.textContent.trim() === 'فلاش كاردز');
+      return h?.closest('.card')?.innerText.replace(/\s+/g, ' ').trim() || '';
+    });
+    await page.evaluate(() => {
+      const h = [...document.querySelectorAll('.card h2')].find((n) => n.textContent.trim() === 'فلاش كاردز');
+      h?.closest('.card')?.scrollIntoView({ block: 'center' });
+    });
+    await new Promise((r) => setTimeout(r, 600));
+    await shot('flash-5-failed');
+  } catch (e) {
+    failed.error = String(e.message).slice(0, 200);
+  } finally {
+    try { srv.kill('SIGTERM'); } catch {}
+  }
+  shots.push({ name: 'flashcards-failed', ...failed });
 }
 
 console.log(JSON.stringify({ shots, errs }, null, 2));

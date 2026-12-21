@@ -12,7 +12,8 @@ export function FlashcardsPanel({ sourceId, initialCards = [], hasKey = false })
   const [known, setKnown] = useState([]);
   const [again, setAgain] = useState([]);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
+  // من غير مفتاح ومن غير كروت: الحالة الابتدائية هي رسالة الإعدادات نفسها.
+  const [error, setError] = useState(hasKey ? '' : 'no-key');
 
   const total = cards.length;
   const current = cards[index];
@@ -80,16 +81,16 @@ export function FlashcardsPanel({ sourceId, initialCards = [], hasKey = false })
             : error === 'no-text'
               ? 'المحاضرة مفيهاش نص كفاية لتوليد كروت.'
               : error
-                ? 'التوليد ماحصلش. جرّب تاني بعد شوية.'
+                ? 'التوليد ماحصلش. المفتاح ممكن يكون غلط، أو الموديل مش متاح دلوقتي.'
                 : 'لسه مفيش كروت للمحاضرة دي.'}
         </p>
         {error === 'no-key' ? (
-          <Link className="btn btn--secondary btn--block" href="/settings">
+          <Link className="btn btn--secondary btn--block" href="/settings?focus=key">
             افتح الإعدادات وحط المفتاح
           </Link>
         ) : (
           <button className="btn btn--primary btn--block" type="button" onClick={generate} disabled={busy || !hasKey}>
-            {busy ? 'بيولّد…' : 'ولّد كروت مراجعة'}
+            {busy ? 'بيولّد…' : error ? 'جرّب تاني' : 'ولّد كروت مراجعة'}
           </button>
         )}
         {!hasKey && error !== 'no-key' ? <p className="caption">التوليد محتاج مفتاح من الإعدادات.</p> : null}

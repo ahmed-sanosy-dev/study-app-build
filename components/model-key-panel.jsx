@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const PROVIDERS = [
   { value: 'gemini', label: 'Gemini' },
@@ -12,6 +12,7 @@ export default function ModelKeyPanel() {
   const [key, setKey] = useState('');
   const [saved, setSaved] = useState(null);
   const [note, setNote] = useState(null);
+  const keyRef = useRef(null);
 
   useEffect(() => {
     try {
@@ -22,6 +23,21 @@ export default function ModelKeyPanel() {
     } catch {
       setNote('المتصفح مش سامح لنا نستخدم التخزين المحلي، فالمفتاح مش هيتحفظ.');
     }
+  }, []);
+
+  // الوصول من زرار «افتح الإعدادات وحط المفتاح»: الشاشة تروح للخانة والمؤشر يبقى جواها.
+  useEffect(() => {
+    let wanted = false;
+    try {
+      wanted = new URLSearchParams(window.location.search).get('focus') === 'key';
+    } catch {
+      wanted = false;
+    }
+    if (!wanted) return;
+    const node = keyRef.current;
+    if (!node) return;
+    node.scrollIntoView({ block: 'center' });
+    node.focus({ preventScroll: true });
   }, []);
 
   function save() {
@@ -81,6 +97,8 @@ export default function ModelKeyPanel() {
       <label className="field">
         <span className="field__label">المفتاح</span>
         <input
+          ref={keyRef}
+          id="model-key"
           className="input"
           type="password"
           dir="ltr"

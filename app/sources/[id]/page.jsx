@@ -11,6 +11,8 @@ import { pagesCount } from '../../../lib/count';
 import { extractFormAction, ocrFormAction, moveSourceAction, copySourceAction, deleteSourceAction, secondPassFormAction } from '../actions';
 import { QuizPanel } from '../../../components/generate/quiz-panel';
 import { FlashcardsPanel } from '../../../components/generate/flashcards-panel';
+import { EssayPanel } from '../../../components/generate/essay-panel';
+import { readEssays } from '../../../lib/essay.mjs';
 import { readCards } from '../../../lib/flashcards.mjs';
 import { keysFromEnv } from '../../../lib/models/chain.mjs';
 
@@ -28,6 +30,7 @@ export default async function SourcePage({ params, searchParams }) {
     if (!source) return null;
     const pages = await listSourcePages({ sourceId: source.id });
     const flashcards = await readCards({ sourceId: source.id }).catch(() => ({ cards: [] }));
+    const essays = await readEssays({ sourceId: source.id }).catch(() => ({ questions: [] }));
     let fileUrl = null;
     if (source.storage_path) {
       try {
@@ -36,12 +39,12 @@ export default async function SourcePage({ params, searchParams }) {
         fileUrl = null;
       }
     }
-    return { source, pages, fileUrl, flashcards };
+    return { source, pages, fileUrl, flashcards, essays };
   });
 
   if (!data) redirect('/library');
 
-  const { source, fileUrl, flashcards } = data;
+  const { source, fileUrl, flashcards, essays } = data;
   const envKeys = keysFromEnv();
   const hasKey = !!(envKeys.gemini || envKeys.groq);
   const status = statusOf(source.status, source.empty_pages);
@@ -72,6 +75,9 @@ export default async function SourcePage({ params, searchParams }) {
             {textPages.length ? <QuizPanel sourceId={source.id} title={source.title} /> : null}
             {textPages.length ? (
               <FlashcardsPanel sourceId={source.id} initialCards={flashcards.cards} hasKey={hasKey} />
+            ) : null}
+            {textPages.length ? (
+              <EssayPanel sourceId={source.id} initialQuestions={essays.questions} hasKey={hasKey} />
             ) : null}
 
             {reviewPages.length ? (

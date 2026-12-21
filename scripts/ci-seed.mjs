@@ -48,6 +48,24 @@ if (existingCards.c === 0) {
   }
 }
 
+// أسئلة مقالية مخزنة (في artifacts.payload، من غير جدول جديد).
+const existingEssays = await first("select count(*)::int c from artifacts where source_id = $1 and kind = 'essay' and status = 'done'", [source.id]);
+if (existingEssays.c === 0) {
+  const payload = {
+    count: 2,
+    level: 'standard',
+    questions: [
+      { question: 'اشرح إزاي القلب بيضخ الدم لكل الجسم.', answer: 'القلب عضلة مجوفة بتنقبض فبتدفع الدم من الأذين للبطين، وبعدها البطين بيقفل الصمامات ويدفع الدم في الشرايين. الاتجاه واحد لأن الصمامات بتمنع الرجوع.', concept: 'القلب', pageNumber: 1 },
+      { question: 'ليه البطين الأيسر أقوى من الأيمن؟', answer: 'لأنه بيضخ الدم للدورة الكبيرة اللي فيها كل الجسم، فمحتاج ضغط أعلى من البطين الأيمن اللي بيضخ للرئة بس.', concept: 'الغرف', pageNumber: 2 },
+    ],
+  };
+  await query(
+    `insert into artifacts (source_id, team_id, owner_id, scope, kind, lang, level, status, payload, page_count)
+     values ($1,$2,$3,'team','essay','ar','standard','done',$4,3)`,
+    [source.id, teamId, userId, JSON.stringify(payload)],
+  );
+}
+
 // محاضرة تانية من غير كروت: عشان لقطة حالة «مفيش كروت ومفيش مفتاح».
 let emptySource = await first("select id from sources where subject_id = $1 and title = 'CI lecture 2' limit 1", [subject.id]);
 if (!emptySource) {

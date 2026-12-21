@@ -155,6 +155,44 @@ if (only.includes('flashcards') && emptySource) {
   shots.push({ name: 'flashcards-empty', path: '/sources/' + emptySource, ...empty });
 }
 
+// الأسئلة المقالية: السؤال ظاهر، والإجابة النموذجية بتتفتح بالزرار.
+if (only.includes('flashcards') && source) {
+  const res = await page.goto(base + '/sources/' + source, { waitUntil: 'domcontentloaded', timeout: 90000 });
+  const essay = { status: res ? res.status() : 0, questions: 0, first: '', revealed: '' };
+  try {
+    await page.waitForFunction(
+      () => [...document.querySelectorAll('.card h2')].some((h) => h.textContent.trim() === 'أسئلة مقالية'),
+      { timeout: 30000 },
+    );
+    essay.questions = await page.evaluate(() => {
+      const h = [...document.querySelectorAll('.card h2')].find((n) => n.textContent.trim() === 'أسئلة مقالية');
+      return h?.closest('.card')?.querySelectorAll('[data-testid^="essay-"]:not([data-testid*="answer"])').length || 0;
+    });
+    essay.first = await page.evaluate(() => {
+      const n = document.querySelector('[data-testid="essay-0"] .row__title');
+      return n ? n.textContent.replace(/\s+/g, ' ').trim() : '';
+    });
+    await page.evaluate(() => document.querySelector('[data-testid="essay-0"]')?.scrollIntoView({ block: 'center' }));
+    await new Promise((r) => setTimeout(r, 500));
+    await shot('essay-1-closed');
+    for (const b of await page.$$('[data-testid="essay-0"] button')) {
+      const t = await page.evaluate((el) => el.textContent.trim(), b);
+      if (t === 'اعرض الإجابة النموذجية') { await b.click(); break; }
+    }
+    await page.waitForSelector('[data-testid="essay-answer-0"]', { timeout: 10000 });
+    essay.revealed = await page.evaluate(() => {
+      const n = document.querySelector('[data-testid="essay-answer-0"]');
+      return n ? n.textContent.replace(/\s+/g, ' ').trim().slice(0, 120) : '';
+    });
+    await page.evaluate(() => document.querySelector('[data-testid="essay-0"]')?.scrollIntoView({ block: 'center' }));
+    await new Promise((r) => setTimeout(r, 500));
+    await shot('essay-2-open');
+  } catch (e) {
+    essay.error = String(e.message).slice(0, 160);
+  }
+  shots.push({ name: 'essay', path: '/sources/' + source, ...essay });
+}
+
 // الحالة التالتة: مفتاح موجود بس التوليد فشل (مفتاح غلط). بنشغّل سيرفر تاني
 // بنفس البناء بمفتاح غلط، فالفشل جاي من المزوّد نفسه مش من محاكاة في المتصفح.
 if (only.includes('flashcards') && emptySource && process.env.SKIP_FAIL !== '1') {

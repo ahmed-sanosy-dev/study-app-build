@@ -7,6 +7,54 @@ import { AppShell } from '../../../components/shell';
 
 export const dynamic = 'force-dynamic';
 
+// عرض بسيط للمستند: عناوين ونقط وبولد — من غير ما تبان علامات الماركداون.
+function inline(line) {
+  const parts = String(line).split(/(\*\*[^*]+\*\*)/g).filter(Boolean);
+  return parts.map((part, i) =>
+    part.startsWith('**') && part.endsWith('**') ? <strong key={i}>{part.slice(2, -2)}</strong> : <span key={i}>{part}</span>,
+  );
+}
+
+function renderDoc(text) {
+  const lines = String(text).split('\n');
+  const out = [];
+  let list = [];
+  const flush = () => {
+    if (!list.length) return;
+    out.push(
+      <ul key={'ul' + out.length} className="list">
+        {list.map((item, i) => (
+          <li className="list__row" key={i}>
+            <div className="list__main">{inline(item)}</div>
+          </li>
+        ))}
+      </ul>,
+    );
+    list = [];
+  };
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line) {
+      flush();
+      continue;
+    }
+    if (line.startsWith('## ')) {
+      flush();
+      out.push(<h3 key={'h' + out.length}>{inline(line.slice(3))}</h3>);
+    } else if (line.startsWith('# ')) {
+      flush();
+      out.push(<h2 key={'h' + out.length}>{inline(line.slice(2))}</h2>);
+    } else if (line.startsWith('- ')) {
+      list.push(line.slice(2));
+    } else {
+      flush();
+      out.push(<p key={'p' + out.length}>{inline(line)}</p>);
+    }
+  }
+  flush();
+  return out;
+}
+
 const EXPORT_DIR = process.env.DRIVE_EXPORT_DIR || path.join(process.cwd(), '.drive-exports');
 
 // عرض المستند المصدَّر: في وضع الاختبار الملف محلي، وفي الإنتاج جوجل بترجّع رابطها.
@@ -28,7 +76,7 @@ export default async function ExportedDocPage({ searchParams }) {
     <AppShell crumb="درايف" title={name} back="/drive">
       {text ? (
         <section className="card stack" data-testid="exported-doc">
-          <pre style={{ whiteSpace: 'pre-wrap', margin: 0 }}>{text}</pre>
+          {renderDoc(text)}
         </section>
       ) : (
         <section className="card">

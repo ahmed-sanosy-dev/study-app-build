@@ -304,9 +304,6 @@ if (only.includes('flashcards') && source) {
   // تصدير Google Doc من صفحة المحاضرة.
   await page.goto(base + '/sources/' + source, { waitUntil: 'networkidle0' });
   await page.waitForSelector('[data-testid="drive-export"]', { timeout: 20000 });
-  await page.evaluate(() => document.querySelector('[data-testid="drive-export"]')?.scrollIntoView({ block: 'center' }));
-  await new Promise((r) => setTimeout(r, 400));
-  await shot('export-1-button');
   await page.click('[data-testid="drive-export"] button');
   await page.waitForSelector('[data-testid="drive-export-result"]', { timeout: 60000 });
   await new Promise((r) => setTimeout(r, 400));

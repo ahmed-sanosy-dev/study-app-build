@@ -3,6 +3,7 @@
 // محاكاة امتحان كامل: سؤال ورا سؤال، من غير تصحيح قبل التسليم، وبعدها نتيجة
 // ومراجعة كل سؤال. الأسئلة متخزنة، فالمحاكاة بتشتغل من غير أي مفتاح.
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { pluralizeAr } from '../lib/ar.mjs';
 
 function formatClock(totalSeconds) {
   const m = Math.floor(totalSeconds / 60);
@@ -109,7 +110,8 @@ export function ExamSim({ examId, exam, questions = [] }) {
               {result.score === null ? 'محتاج تصحيح' : result.score + '٪'}
             </div>
             <div className="row__sub">
-              {result.correct} صح من {result.graded} سؤال بتصحح آليًا · {result.total} سؤال في الامتحان
+              {result.correct} صح من {pluralizeAr(result.graded, 'سؤال واحد', 'سؤالين', 'أسئلة')} بتتصحح آليًا ·{' '}
+              {pluralizeAr(result.total, 'سؤال واحد', 'سؤالان', 'أسئلة')} في الامتحان
             </div>
           </div>
         </div>
@@ -153,7 +155,7 @@ export function ExamSim({ examId, exam, questions = [] }) {
       <section className="card stack" data-testid="exam-intro">
         <div className="card__head">
           <h2>محاكاة امتحان كامل</h2>
-          <span className="caption">{total} سؤال</span>
+          <span className="caption">{pluralizeAr(total, 'سؤال واحد', 'سؤالان', 'أسئلة')}</span>
         </div>
         <p className="small">
           {exam?.subject_name} · {exam?.kind === 'practical' ? 'امتحان عملي' : 'امتحان فاينل'} · الأسئلة من محاضرات المادة كلها.

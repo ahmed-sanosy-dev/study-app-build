@@ -8,10 +8,12 @@ const subject = process.env.SUBJECT || '';
 const source = process.env.SOURCE || '';
 // مصدر من غير كروت: بنقراه من ملف البذرة بدل ما نعدّل الـworkflow.
 let emptySource = process.env.EMPTY_SOURCE || '';
+let examId = process.env.EXAM_ID || '';
 if (!emptySource) {
   try {
     const seed = JSON.parse(readFileSync(process.env.SEED_JSON || '/tmp/seed.json', 'utf8'));
     emptySource = seed.emptySourceId || '';
+    examId = seed.examId || '';
   } catch {}
 }
 
@@ -153,6 +155,59 @@ if (only.includes('flashcards') && emptySource) {
     empty.error = String(e.message).slice(0, 160);
   }
   shots.push({ name: 'flashcards-empty', path: '/sources/' + emptySource, ...empty });
+}
+
+// محاكاة امتحان كامل: بداية → سؤال ورا سؤال → تسليم → نتيجة ومراجعة.
+if (only.includes('flashcards') && examId) {
+  const sim = { examId, steps: [], score: '', answered: '', error: '' };
+  try {
+    const list = await page.goto(base + '/exams', { waitUntil: 'domcontentloaded', timeout: 90000 });
+    sim.listStatus = list ? list.status() : 0;
+    await page.waitForSelector('a[href$="/simulate"]', { timeout: 30000 });
+    await page.click('a[href$="/simulate"]');
+    await page.waitForSelector('[data-testid="exam-intro"]', { timeout: 30000 });
+    await shot('exam-1-intro');
+    await page.click('[data-testid="exam-start"]');
+    await page.waitForSelector('[data-testid="exam-running"]', { timeout: 30000 });
+    sim.steps.push(await page.evaluate(() => document.querySelector('.card__head h2')?.textContent.trim()));
+    await shot('exam-2-question');
+
+    for (let i = 0; i < 10; i += 1) {
+      const answered = await page.evaluate(() => {
+        const card = document.querySelector('[data-testid="exam-running"]');
+        if (!card) return 'no-card';
+        const skip = ['اللي قبله', 'اللي بعده', 'سلّم الامتحان'];
+        const buttons = [...card.querySelectorAll('button')].filter((b) => !skip.includes(b.textContent.trim()));
+        if (buttons.length) { buttons[0].click(); return 'picked'; }
+        const area = card.querySelector('textarea');
+        if (area) {
+          area.value = 'بيضخ الدم للدورة الكبيرة';
+          area.dispatchEvent(new Event('input', { bubbles: true }));
+          return 'typed';
+        }
+        return 'none';
+      });
+      sim.steps.push('q' + (i + 1) + ':' + answered);
+      const next = await page.$('[data-testid="exam-next"]');
+      if (next) {
+        await next.click();
+        await new Promise((r) => setTimeout(r, 350));
+      } else {
+        break;
+      }
+    }
+    await page.click('[data-testid="exam-submit"]');
+    await page.waitForSelector('[data-testid="exam-result"]', { timeout: 60000 });
+    sim.score = await page.$eval('[data-testid="exam-score"]', (n) => n.textContent.trim());
+    sim.answered = await page.evaluate(() => {
+      const card = document.querySelector('[data-testid="exam-result"]');
+      return card ? card.innerText.replace(/\s+/g, ' ').slice(0, 200) : '';
+    });
+    await shot('exam-3-result', true);
+  } catch (e) {
+    sim.error = String(e.message).slice(0, 200);
+  }
+  shots.push({ name: 'exam-sim', ...sim });
 }
 
 // صفحة المحاضرة كاملة: عشان تبان أزرارها كلها مع بعض وهرمية الوزن البصري.

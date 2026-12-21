@@ -119,12 +119,17 @@ export default async function ExamsPage({ searchParams }) {
                       {left !== null && left >= 0 ? ` · فاضل ${pluralizeAr(left, 'يوم واحد', 'يومين', 'أيام')}` : ''}
                     </div>
                   </div>
-                  <form action={deleteExamAction}>
-                    <input type="hidden" name="exam_id" value={e.id} />
-                    <button className="btn btn--ghost" type="submit">
-                      امسح
-                    </button>
-                  </form>
+                  <div className="row row--flat">
+                    <Link className="btn btn--secondary btn--sm" href={'/exams/' + e.id + '/simulate'}>
+                      ابدأ المحاكاة
+                    </Link>
+                    <form action={deleteExamAction}>
+                      <input type="hidden" name="exam_id" value={e.id} />
+                      <button className="btn btn--ghost btn--sm" type="submit">
+                        امسح
+                      </button>
+                    </form>
+                  </div>
                 </li>
               );
             })}

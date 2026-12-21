@@ -66,6 +66,37 @@ if (existingEssays.c === 0) {
   );
 }
 
+// كويز متخزن + امتحان: عشان محاكاة الامتحان تلاقي أسئلة من غير أي مفتاح.
+const existingQuiz = await first("select count(*)::int c from quiz_questions q join artifacts a on a.id = q.artifact_id where a.source_id = $1", [source.id]);
+if (existingQuiz.c === 0) {
+  const art = await first(
+    `insert into artifacts (source_id, team_id, owner_id, scope, kind, lang, level, status, payload, page_count)
+     values ($1,$2,$3,'team','quiz','ar','standard','done',$4,3) returning id`,
+    [source.id, teamId, userId, JSON.stringify({ count: 4 })],
+  );
+  const qs = [
+    ['mcq', 'إيه وظيفة القلب الأساسية؟', ['ضخ الدم لكل الجسم', 'تنقية الدم', 'تخزين الدم'], 'ضخ الدم لكل الجسم', 'القلب', 1],
+    ['mcq', 'أنهي حجرة بتضخ الدم للدورة الكبيرة؟', ['البطين الأيسر', 'البطين الأيمن', 'الأذين الأيسر'], 'البطين الأيسر', 'الغرف', 2],
+    ['truefalse', 'الصمامات بتمنع رجوع الدم.', null, 'صح', 'الصمامات', 3],
+    ['short', 'اكتب وظيفة البطين الأيسر.', null, 'بيضخ الدم للدورة الكبيرة', 'الغرف', 2],
+  ];
+  for (const [type, prompt, choices, answer, concept, page] of qs) {
+    await query(
+      'insert into quiz_questions (artifact_id, page_number, type, prompt, choices, answer, concept) values ($1,$2,$3,$4,$5,$6,$7)',
+      [art.id, page, type, prompt, choices ? JSON.stringify(choices) : null, answer, concept],
+    );
+  }
+}
+
+const existingExam = await first('select id from exams where subject_id = $1 and owner_id = $2 limit 1', [subject.id, userId]);
+let exam = existingExam;
+if (!exam) {
+  exam = await first(
+    "insert into exams (subject_id, owner_id, kind, date) values ($1,$2,'final', current_date + 7) returning id",
+    [subject.id, userId],
+  );
+}
+
 // محاضرة تانية من غير كروت: عشان لقطة حالة «مفيش كروت ومفيش مفتاح».
 let emptySource = await first("select id from sources where subject_id = $1 and title = 'CI lecture 2' limit 1", [subject.id]);
 if (!emptySource) {
@@ -83,5 +114,5 @@ if (!emptySource) {
   }
 }
 
-console.log(JSON.stringify({ email, password, sourceId: source.id, emptySourceId: emptySource.id }));
+console.log(JSON.stringify({ email, password, sourceId: source.id, emptySourceId: emptySource.id, examId: exam.id }));
 process.exit(0);

@@ -236,7 +236,7 @@ export function QuizPanel({
     <section className="section section--flush" data-testid="quiz-panel">
       <div className="section__head">
         <h2>الكويز والملخص</h2>
-        <span className="caption">{result ? result.questions?.length + ' سؤال' : 'لسه'}</span>
+        <span className="caption">{result ? result.questions?.length + ' سؤال' : 'لسه ما اتولّدش'}</span>
       </div>
       <div className="card stack">
         <div className="row__text">

@@ -29,11 +29,24 @@ await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded', timeo
 
 const shots = [];
 const go = async (path, name, full = false) => {
-  await page.goto(base + path, { waitUntil: 'domcontentloaded', timeout: 90000 });
+  const res = await page.goto(base + path, { waitUntil: 'domcontentloaded', timeout: 90000 });
+  const status = res ? res.status() : 0;
+  let styled = false;
+  try {
+    await page.waitForFunction(() => {
+      const c = document.querySelector('.card');
+      if (!c) return false;
+      const r = getComputedStyle(c).borderRadius;
+      return r && r !== '0px' && r !== '';
+    }, { timeout: 25000 });
+    styled = true;
+  } catch {
+    styled = false;
+  }
   await new Promise((r) => setTimeout(r, waitMs));
   await shot(name, full);
   const text = await page.evaluate(() => document.body.innerText.replace(/\s+/g, ' ').slice(0, 160));
-  shots.push({ name, path, text });
+  shots.push({ name, path, status, styled, text });
 };
 
 const waitMs = Number(process.env.WAIT || 1200);

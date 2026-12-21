@@ -31,3 +31,10 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 الإصلاح: استيراد وقت الحاجة جوه الدالة — `const { ocrPage } = await import('../../lib/ocr.js')`.
 نفس القاعدة للـrender: أي صفحة بتستورد (مباشرة أو عبر server action) سلسلة الـPDF/OCR هتعلّق
 من غير أي خطأ، لأن الـWASM بيتجهّز في الـrender.
+
+## متشغّلش build وسيرفر التطوير شغال
+
+`next build` بيكتب في نفس `.next` اللي سيرفر `next dev` بيخدم منه، فالسيرفر يبدأ يرمي
+`Cannot find module './vendor-chunks/@supabase.js'` ويرجّع 500 بهيكل HTML خام من غير CSS.
+لو حصل: وقّف السيرفر، `rm -rf .next`، وشغّله تاني. وقبل أي لقطة اتأكد من `status === 200`
+ومن إن الستايل اتطبق (`getComputedStyle` على `.card` ترجّع `border-radius` مش صفر).

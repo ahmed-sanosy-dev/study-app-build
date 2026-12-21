@@ -1,0 +1,138 @@
+[
+ {
+  "name": "baseline (scale 2, rgb, psm 3, fast)",
+  "cer": 4.3,
+  "wer": 10.9,
+  "renderMs": 401,
+  "ocrMs": 2112,
+  "px": "1191x1156",
+  "conf": 89
+ },
+ {
+  "name": "scale 3",
+  "cer": 4.2,
+  "wer": 8.9,
+  "renderMs": 650,
+  "ocrMs": 1602,
+  "px": "1786x1734",
+  "conf": 88
+ },
+ {
+  "name": "scale 4",
+  "cer": 4,
+  "wer": 8.9,
+  "renderMs": 938,
+  "ocrMs": 1941,
+  "px": "2381x2312",
+  "conf": 87
+ },
+ {
+  "name": "gray",
+  "cer": 4.3,
+  "wer": 10.9,
+  "renderMs": 288,
+  "ocrMs": 1206,
+  "px": "1191x1156",
+  "conf": 89
+ },
+ {
+  "name": "gray + otsu",
+  "cer": 100,
+  "wer": 100,
+  "renderMs": 270,
+  "ocrMs": 722,
+  "px": "1191x1156",
+  "conf": 95
+ },
+ {
+  "name": "deskew",
+  "cer": 4.3,
+  "wer": 10.9,
+  "renderMs": 284,
+  "ocrMs": 1223,
+  "px": "1191x1156",
+  "conf": 89,
+  "angle": 0
+ },
+ {
+  "name": "scale 3 + gray",
+  "cer": 4.2,
+  "wer": 8.9,
+  "renderMs": 479,
+  "ocrMs": 1435,
+  "px": "1786x1734",
+  "conf": 88
+ },
+ {
+  "name": "scale 3 + otsu",
+  "cer": 100,
+  "wer": 100,
+  "renderMs": 259,
+  "ocrMs": 163,
+  "px": "1786x1734",
+  "conf": 0
+ },
+ {
+  "name": "scale 3 + unsharp",
+  "cer": 77.4,
+  "wer": 100,
+  "renderMs": 955,
+  "ocrMs": 2602,
+  "px": "1786x1734",
+  "conf": 39
+ },
+ {
+  "name": "scale 6",
+  "cer": 4.7,
+  "wer": 11.9,
+  "renderMs": 917,
+  "ocrMs": 2319,
+  "px": "3572x3468",
+  "conf": 86
+ },
+ {
+  "name": "psm 6",
+  "cer": 14.8,
+  "wer": 19.8,
+  "renderMs": 348,
+  "ocrMs": 1117,
+  "px": "1191x1156",
+  "conf": 90
+ },
+ {
+  "name": "psm 4",
+  "cer": 4.3,
+  "wer": 10.9,
+  "renderMs": 355,
+  "ocrMs": 1349,
+  "px": "1191x1156",
+  "conf": 89
+ },
+ {
+  "name": "psm 1",
+  "cer": 4.3,
+  "wer": 10.9,
+  "renderMs": 359,
+  "ocrMs": 1343,
+  "px": "1191x1156",
+  "conf": 89
+ },
+ {
+  "name": "data: standard",
+  "cer": 4.3,
+  "wer": 10.9,
+  "renderMs": 360,
+  "ocrMs": 1331,
+  "px": "1191x1156",
+  "conf": 89
+ },
+ {
+  "name": "data: best",
+  "cer": 4.2,
+  "wer": 10.9,
+  "renderMs": 350,
+  "ocrMs": 2183,
+  "px": "1191x1156",
+  "conf": 89
+ }
+]

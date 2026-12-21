@@ -1,0 +1,8 @@
+{
+  "functions": {
+    "app/api/sources/[id]/extract/route.js": {
+      "maxDuration": 300,
+      "memory": 2048
+    }
+  }
+}

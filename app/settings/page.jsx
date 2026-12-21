@@ -1,0 +1,214 @@
+import { redirect } from 'next/navigation';
+import Link from 'next/link';
+import { cookies } from 'next/headers';
+import { withUser } from '../../lib/auth.mjs';
+import { myTeam, profileFor } from '../../lib/repo.mjs';
+import { setLibraryModeAction, setProfileNameAction } from './actions';
+import { AppShell } from '../../components/shell';
+import { EmptyState, ErrorState, ScreenSkeleton, Toast } from '../../components/states';
+import { MonitorIcon, MoonIcon, SunIcon, UserIcon } from '../../components/icons';
+import InstallButton from '../../components/install-button';
+import LocalSettingsCard from '../../components/local/local-settings-card';
+
+export const dynamic = 'force-dynamic';
+
+const THEMES = [
+  { value: 'system', label: 'زي النظام', Icon: MonitorIcon },
+  { value: 'light', label: 'فاتح', Icon: SunIcon },
+  { value: 'dark', label: 'ليلي', Icon: MoonIcon },
+];
+
+export default async function SettingsPage({ searchParams }) {
+  const search = (await searchParams) || {};
+  const forced = ['loading', 'empty', 'error'].includes(search.state) ? search.state : null;
+  const currentTheme = (await cookies()).get('theme')?.value || 'system';
+
+  const data = await withUser(async (user) => {
+    const team = await myTeam(user.id);
+    const profile = await profileFor({ userId: user.id });
+    return { user, team, profile };
+  });
+
+  if (!data) redirect('/login');
+
+  const { user, team, profile } = data;
+  const missingProfile = forced === 'empty' || !profile;
+
+  return (
+    <AppShell title="الإعدادات" crumb={team ? team.name : 'من غير فريق'}>
+      {forced === 'loading' ? (
+        <ScreenSkeleton rows={3} />
+      ) : forced === 'error' ? (
+        <ErrorState line="مش قادرين نقرا إعداداتك دلوقتي." retryHref="/settings" />
+      ) : missingProfile ? (
+        <EmptyState
+          title="مفيش بيانات حساب لسه"
+          line="الحساب بيتأسس أول ما تدخل. اقفل الصفحة وارجع تاني."
+          action={
+            <Link className="btn btn--secondary btn--sm" href="/">
+              الرئيسية
+            </Link>
+          }
+        />
+      ) : (
+        <div className="desk-grid">
+          <div className="desk-col desk-col--main stack">
+          <section className="card">
+            <div className="row row--flat">
+              <span className="icon-circle icon-circle--sm">
+                <UserIcon />
+              </span>
+              <div className="row__text">
+                <div className="row__title">{profile.full_name || 'من غير اسم'}</div>
+                {user.email ? <div className="row__sub ltr">{user.email}</div> : null}
+              </div>
+              <span className={'badge ' + (team ? 'badge--shared' : 'badge--private')}>{team ? 'عضو فريق' : 'من غير فريق'}</span>
+            </div>
+            <form action={setProfileNameAction} className="stack mt-3">
+              <div className="field">
+                <label className="label" htmlFor="full_name">
+                  الاسم
+                </label>
+                <input className="input" id="full_name" name="full_name" defaultValue={profile.full_name || ''} placeholder="اسمك" />
+              </div>
+              <button className="btn btn--secondary btn--sm" type="submit">
+                احفظ الاسم
+              </button>
+            </form>
+          </section>
+
+          <section className="section">
+            <div className="section__head">
+              <h2>الشكل</h2>
+            </div>
+            <div className="card">
+              <p className="small">اختار الوضع. «زي النظام» بيمشي على إعداد الجهاز.</p>
+              <form action="/api/theme" method="post" className="mt-3">
+                <input type="hidden" name="next" value="/settings" />
+                <div className="segmented">
+                  {THEMES.map(({ value, label, Icon }) => (
+                    <button
+                      key={value}
+                      type="submit"
+                      name="theme"
+                      value={value}
+                      className={'segmented__item' + (currentTheme === value ? ' is-active' : '')}
+                      aria-pressed={currentTheme === value}
+                    >
+                      <span className="stack--row" style={{ gap: 6, justifyContent: 'center' }}>
+                        <Icon className="icon icon--sm" />
+                        {label}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </form>
+            </div>
+          </section>
+
+          <section className="section">
+            <div className="section__head">
+              <h2>الوضع المحلي</h2>
+            </div>
+            <LocalSettingsCard />
+          </section>
+
+          <section className="section">
+            <div className="section__head">
+              <h2>سطّب التطبيق على الشاشة</h2>
+            </div>
+            <div className="card stack">
+              <p className="small">
+                التطبيق بيشتغل من المتصفح، وتقدر تسطّبه زي أي تطبيق: أيقونة على الشاشة، بيفتح من
+                غير شريط المتصفح، وبيفتح من غير نت ويوري اللي زرته قبل كده.
+              </p>
+              <InstallButton />
+
+              <div className="stack--tight">
+                <div className="row__title">آيفون — من Safari</div>
+                <ol className="steps">
+                  <li>افتح التطبيق في Safari. لازم Safari نفسه، مش كروم ولا متصفح جوه تطبيق تاني.</li>
+                  <li>
+                    دوس زرار المشاركة (المربع اللي فيه سهم طالع) — في النص تحت أو جنب شريط العنوان
+                    حسب شكل التابات عندك.
+                  </li>
+                  <li>انزل في القايمة ودوس «إضافة إلى الشاشة الرئيسية».</li>
+                  <li>سيب «فتح كتطبيق ويب» مفتوح، وبعدين دوس «إضافة».</li>
+                </ol>
+              </div>
+
+              <div className="stack--tight">
+                <div className="row__title">أندرويد — من Chrome</div>
+                <ol className="steps">
+                  <li>افتح التطبيق في Chrome.</li>
+                  <li>دوس التلات نقط اللي فوق على اليمين.</li>
+                  <li>
+                    دوس «تثبيت التطبيق». لو مالقتهاش، دوس «تثبيت وإنشاء اختصار» وبعدين «تثبيت».
+                  </li>
+                  <li>دوس «تثبيت» في النافذة اللي هتفتح.</li>
+                </ol>
+              </div>
+
+              <p className="caption">لو الخيار مش موجود خالص، حدّث المتصفح الأول وجرّب تاني.</p>
+            </div>
+          </section>
+
+          </div>
+
+          <div className="desk-col desk-col--aside stack">
+          <section className="section">
+            <div className="section__head">
+              <h2>المكتبة</h2>
+            </div>
+            <div className="card">
+              <p className="small">المكتبة المشتركة بتفتح لكل الفريق، والخاصة ليك لوحدك.</p>
+              <form action={setLibraryModeAction} className="stack mt-3">
+                <div className="field">
+                  <label className="label" htmlFor="mode">
+                    الافتراضي للمواد الجديدة
+                  </label>
+                  <select className="input" id="mode" name="mode" defaultValue={profile.library_mode}>
+                    <option value="team">مشتركة مع الفريق</option>
+                    <option value="private">خاصة بيا</option>
+                  </select>
+                </div>
+                <button className="btn btn--secondary btn--sm" type="submit">
+                  احفظ
+                </button>
+              </form>
+            </div>
+          </section>
+
+          <section className="section">
+            <div className="section__head">
+              <h2>التشغيل</h2>
+            </div>
+            <div className="card stack">
+              <Link className="btn btn--secondary btn--block" href="/usage">
+                تقرير الاستخدام
+              </Link>
+              <Link className="btn btn--secondary btn--block" href="/queue">
+                طابور القراءة
+              </Link>
+              <Link className="btn btn--secondary btn--block" href="/resume">
+                الناقص
+              </Link>
+              <Link className="btn btn--secondary btn--block" href="/privacy">
+                الخصوصية
+              </Link>
+            </div>
+          </section>
+
+          <section className="section">
+            <form action="/api/auth/signout" method="post">
+              <button className="btn btn--danger btn--block" type="submit">
+                خروج
+              </button>
+            </form>
+          </section>
+          </div>
+        </div>
+      )}
+    </AppShell>
+  );
+}

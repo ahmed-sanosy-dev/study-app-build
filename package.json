@@ -1,0 +1,39 @@
+{
+  "name": "study-app-r0",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev -p 3100",
+    "build": "next build",
+    "start": "next start -p 3100",
+    "db:migrate": "node scripts/migrate.mjs",
+    "db:seed": "node scripts/seed.mjs",
+    "test:r0": "node scripts/test-r0.mjs",
+    "test:r01": "node scripts/test-r01.mjs",
+    "check:trace": "node scripts/check-trace.mjs",
+    "check:pwa": "node scripts/check-pwa.mjs",
+    "pwa:icons": "node scripts/pwa-icons.mjs",
+    "gate": "next build && node scripts/check-trace.mjs && node scripts/check-pwa.mjs && node bench/accuracy.mjs && node scripts/check-generate.mjs && node scripts/check-progress.mjs && bash scripts/gate-prod.sh",
+    "bench": "node bench/accuracy.mjs",
+    "check:local": "node scripts/check-local.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.2",
+    "@electric-sql/pglite-socket": "^0.3.2",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
+    "dexie": "^4.4.7",
+    "fflate": "^0.8.4",
+    "mupdf": "^1.28.6",
+    "next": "^15.5.9",
+    "pdfjs-dist": "^4.8.69",
+    "pg": "^8.13.1",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "tesseract.js": "^5.1.1"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^26.0.0"
+  }
+}

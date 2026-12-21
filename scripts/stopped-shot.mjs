@@ -1,0 +1,17 @@
+import fs from 'node:fs';
+import puppeteer from 'puppeteer-core';
+const APP = 'http://127.0.0.1:3100';
+const gate = JSON.parse(fs.readFileSync('/tmp/gate-state.json', 'utf8'));
+const browser = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+const page = await browser.newPage();
+await page.setViewport({ width: 375, height: 900, deviceScaleFactor: 2 });
+await page.goto(APP + '/login', { waitUntil: 'networkidle2' });
+await page.type('input[name="email"]', 'ahmed@example.com');
+await page.type('input[name="password"]', 'study-app-2026');
+await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle2', timeout: 30000 }), page.click('button[type="submit"]')]);
+await page.goto(APP + '/sources/' + gate.ocrId + '?ocr=stopped', { waitUntil: 'networkidle2' });
+const seen = await page.evaluate(() => ({ stopped: document.body.innerText.includes('وقفت، دوس تاني'), badge: document.querySelector('.badge')?.textContent.trim() }));
+console.log('stopped-state', JSON.stringify(seen));
+await page.screenshot({ path: '/tmp/ocr-stopped.png', fullPage: false });
+await browser.close();
+process.exit(seen.stopped ? 0 : 1);

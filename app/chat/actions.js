@@ -1,0 +1,57 @@
+'use server';
+import { redirect } from 'next/navigation';
+import { revalidatePath } from 'next/cache';
+import { withUser } from '../../lib/auth.mjs';
+import { myTeam } from '../../lib/repo.mjs';
+import { ensureSession, askBook, askAssistant, saveMessage } from '../../lib/chat.mjs';
+
+const FAIL_TEXT = 'الرد مش وصل. المشكلة في الاتصال بالموديل مش في المحاضرة — جرّب تاني بعد شوية.';
+
+export async function sendBookMessageAction(formData) {
+  const sourceId = String(formData.get('source_id') || '');
+  const question = String(formData.get('question') || '').trim();
+  if (!sourceId || !question) redirect('/chat?error=' + encodeURIComponent('اختار محاضرة واكتب سؤالك'));
+
+  const result = await withUser(async (user) => {
+    const team = await myTeam(user.id);
+    if (!team) return { error: 'مفيش فريق للحساب ده.' };
+    const sessionId = await ensureSession({ userId: user.id, teamId: team.id, sourceId, kind: 'book' });
+    await saveMessage({ sessionId, role: 'user', text: question });
+    const answer = await askBook({ sourceId, question, ownerId: user.id });
+    if (!answer.ok) {
+      await saveMessage({ sessionId, role: 'assistant', text: FAIL_TEXT, found: null });
+      return { error: FAIL_TEXT };
+    }
+    await saveMessage({ sessionId, role: 'assistant', text: answer.text, pages: answer.pages, found: answer.found });
+    return { ok: true };
+  });
+
+  if (!result) redirect('/login');
+  revalidatePath('/chat');
+  const params = new URLSearchParams({ source: sourceId });
+  if (result.error) params.set('error', result.error);
+  redirect('/chat?' + params.toString());
+}
+
+export async function sendAssistantMessageAction(formData) {
+  const question = String(formData.get('question') || '').trim();
+  if (!question) redirect('/chat?error=' + encodeURIComponent('اكتب سؤالك'));
+
+  const result = await withUser(async (user) => {
+    const team = await myTeam(user.id);
+    if (!team) return { error: 'مفيش فريق للحساب ده.' };
+    const sessionId = await ensureSession({ userId: user.id, teamId: team.id, sourceId: null, kind: 'assistant' });
+    await saveMessage({ sessionId, role: 'user', text: question });
+    const answer = await askAssistant({ question, ownerId: user.id });
+    if (!answer.ok) {
+      await saveMessage({ sessionId, role: 'assistant', text: FAIL_TEXT });
+      return { error: FAIL_TEXT };
+    }
+    await saveMessage({ sessionId, role: 'assistant', text: answer.text });
+    return { ok: true };
+  });
+
+  if (!result) redirect('/login');
+  revalidatePath('/chat');
+  redirect('/chat' + (result.error ? '?error=' + encodeURIComponent(result.error) : '?assistant=1'));
+}

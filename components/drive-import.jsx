@@ -29,9 +29,13 @@ export function DriveImport({ folderId, count }) {
 
   return (
     <div className="stack" data-testid="drive-import">
-      <button type="button" className="btn btn--primary btn--sm" onClick={run} disabled={busy}>
-        {busy ? 'بيستورد…' : `استورد ${count}`}
-      </button>
+      {state?.ok && state.imported > 0 ? (
+        <div className="muted">اتستورد الفولدر.</div>
+      ) : (
+        <button type="button" className="btn btn--primary btn--sm" onClick={run} disabled={busy}>
+          {busy ? 'بيستورد…' : `استورد ${count}`}
+        </button>
+      )}
       {state ? (
         <div className="muted" data-testid="drive-import-result">
           {state.ok

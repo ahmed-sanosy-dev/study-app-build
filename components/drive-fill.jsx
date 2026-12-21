@@ -3,6 +3,7 @@
 // اللي محتاج مفتاح موديل بدل ما يعدي بصمت.
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { countPhrase } from '../lib/count';
 
 export function DriveFill({ folderId, gaps }) {
   const router = useRouter();
@@ -34,9 +35,16 @@ export function DriveFill({ folderId, gaps }) {
       </button>
       {state ? (
         <div className="muted" data-testid="drive-fill-result">
-          {state.ok
-            ? `اتصلح استخراج ${state.reExtracted} · محتاج مفتاح ${state.needsKey}`
-            : state.error || 'مكمّلناش'}
+          {state.ok ? (
+            <>
+              {state.reExtracted
+                ? `اتصلح استخراج ${countPhrase(state.reExtracted, 'lecture')}`
+                : 'مفيش استخراج محتاج تصليح'}
+              {state.needsKey ? ` · ${countPhrase(state.needsKey, 'lecture')} محتاجة مفتاح موديل` : ''}
+            </>
+          ) : (
+            state.error || 'مكمّلناش'
+          )}
         </div>
       ) : null}
     </div>

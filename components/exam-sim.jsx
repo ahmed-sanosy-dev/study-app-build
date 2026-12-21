@@ -123,7 +123,7 @@ export function ExamSim({ examId, exam, questions = [] }) {
                   {i + 1}. {item.prompt}
                 </div>
                 <div className="row__sub">
-                  {item.needsReview ? 'سؤال مقالي — راجع إجابتك' : item.correct ? 'صح' : 'غلط'} · إجابتك: {item.given || 'فاضي'}
+                  {item.needsReview ? 'سؤال مقالي' : item.correct ? 'صح' : 'غلط'} · إجابتك: {item.given || 'فاضي'}
                 </div>
                 {item.needsReview ? null : (
                   <div className="row__sub">الإجابة الصح: {item.answer}</div>

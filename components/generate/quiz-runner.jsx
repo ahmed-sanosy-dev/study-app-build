@@ -148,7 +148,7 @@ export function QuizRunner({ questions = [], initialAttempt = null, onSave, page
             <div className="card card--flush" data-testid="quiz-question" key={key}>
               <div className="row row--flat">
                 <span className="badge" data-testid="quiz-question-page">
-                  صفحة {question.page_number ?? question.pageNumber}
+                  من صفحة {question.page_number ?? question.pageNumber}
                 </span>
                 <div className="row__text">
                   <div className="row__title">

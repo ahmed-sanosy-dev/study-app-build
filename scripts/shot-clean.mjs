@@ -295,6 +295,10 @@ if (only.includes('flashcards') && source) {
   await page.evaluate(() => document.querySelector('[data-testid="quiz-panel"]')?.scrollIntoView({ block: 'start' }));
   await new Promise((r) => setTimeout(r, 500));
   await shot('lecture-view-1');
+  // آخر الصفحة: عشان يبان إن الشريط السفلي مش مغطّي آخر كارت.
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await new Promise((r) => setTimeout(r, 600));
+  await shot('lecture-bottom');
   shots.push({ name: 'lecture-buttons', path: '/sources/' + source, weights });
 }
 

@@ -27,6 +27,8 @@ const LEVELS = [
   ['deep', 'مفصّل'],
 ];
 
+const LEVEL_LABEL = { light: 'مختصر', standard: 'عادي', deep: 'مفصّل' };
+
 const TYPE_LABEL = {
   mcq: 'اختيار من متعدد',
   truefalse: 'صح / خطأ',
@@ -353,7 +355,7 @@ export function QuizPanel({
               <span className="badge" data-testid="quiz-model-source">
                 {result.reused ? 'نسخة متخزنة' : 'اتولّد دلوقتي'}
               </span>
-              {result.level ? <span className="caption">المستوى: {result.level}</span> : null}
+              {result.level ? <span className="caption">المستوى: {LEVEL_LABEL[result.level] || result.level}</span> : null}
             </div>
             {result.summary ? (
               <div className="card card--flush">

@@ -106,7 +106,7 @@ export default async function DrivePage({ searchParams }) {
             </button>
           </form>
         </section>
-      ) : (
+      ) : mode === 'off' ? (
         <section className="card">
           <div className="card__title">درايف مش متوصل</div>
           <div className="muted">اربط درايف، اختار فولدر، والمحاضرات بتترتب في مواد لوحدها.</div>
@@ -116,7 +116,7 @@ export default async function DrivePage({ searchParams }) {
             </button>
           </form>
         </section>
-      )}
+      ) : null}
     </AppShell>
   );
 }

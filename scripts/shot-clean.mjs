@@ -181,7 +181,8 @@ if (only.includes('flashcards') && examId) {
         if (buttons.length) { buttons[0].click(); return 'picked'; }
         const area = card.querySelector('textarea');
         if (area) {
-          area.value = 'بيضخ الدم للدورة الكبيرة';
+          const setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set;
+          setter.call(area, 'بيضخ الدم للدورة الكبيرة');
           area.dispatchEvent(new Event('input', { bubbles: true }));
           return 'typed';
         }

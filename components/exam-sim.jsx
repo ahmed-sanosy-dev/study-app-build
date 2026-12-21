@@ -24,9 +24,6 @@ export function ExamSim({ examId, exam, questions = [] }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
-  // وقت الامتحان: دقيقة ونص للسؤال بحد أدنى ٥ دقايق — والعدّاد تنازلي لأنه محاكاة.
-  const limitSeconds = useMemo(() => Math.max(300, total * 90), [total]);
-
   useEffect(() => {
     if (stage !== 'running') return;
     const timer = setInterval(() => {
@@ -37,6 +34,8 @@ export function ExamSim({ examId, exam, questions = [] }) {
   }, [stage]);
 
   const total = questions.length;
+  // وقت الامتحان: دقيقة ونص للسؤال بحد أدنى ٥ دقايق — والعدّاد تنازلي لأنه محاكاة.
+  const limitSeconds = Math.max(300, total * 90);
   const current = questions[index];
 
   const start = useCallback(async () => {
@@ -58,13 +57,13 @@ export function ExamSim({ examId, exam, questions = [] }) {
       setIndex(0);
       setAnswers({});
       setSeconds(0);
-      setRemaining(Math.max(300, (data.questions?.length || total) * 90));
+      setRemaining(limitSeconds);
     } catch {
       setError('failed');
     } finally {
       setBusy(false);
     }
-  }, [examId]);
+  }, [examId, limitSeconds]);
 
   const submit = useCallback(async () => {
     if (!sessionId) return;

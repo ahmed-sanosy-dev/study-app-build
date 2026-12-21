@@ -131,7 +131,7 @@ export default async function HomePage({ searchParams }) {
             <section className="section">
               <div className="section__head">
                 <h2>مذاكرة النهاردة</h2>
-                {today?.sessions ? <span className="caption">{today.minutes} دقيقة</span> : null}
+                {today?.sessions ? <span className="caption">{countPhrase(today.minutes, 'minute')}</span> : null}
               </div>
               {forced === 'empty' || !today?.sessions ? (
                 <div className="card">
@@ -150,8 +150,8 @@ export default async function HomePage({ searchParams }) {
                       <CheckIcon />
                     </span>
                     <div className="row__text">
-                      <div className="row__title">{today.sessions} جلسة</div>
-                      <div className="row__sub">{today.minutes} دقيقة مذاكرة</div>
+                      <div className="row__title">{countPhrase(today.sessions, 'session')}</div>
+                      <div className="row__sub">{today.minutes === 0 ? 'الوقت بيتسجل أول ما تفتح محاضرة' : countPhrase(today.minutes, 'minute') + ' مذاكرة'}</div>
                     </div>
                   </div>
                 </div>

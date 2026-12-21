@@ -58,5 +58,46 @@ if (only.includes('plan')) await go('/plan', 'clean-plan');
 if (only.includes('progress')) await go('/progress', 'clean-progress');
 if (only.includes('settings')) await go('/settings', 'clean-settings');
 
+
+// جلسة الفلاش كاردز: وش → قلب → «عرفت» → الكارت اللي بعده، مع تأكيد العدّاد.
+if (only.includes('flashcards') && source) {
+  const res = await page.goto(base + '/sources/' + source, { waitUntil: 'domcontentloaded', timeout: 90000 });
+  const status = res ? res.status() : 0;
+  const session = { status, front: '', label: '', counter: '', afterFlip: '', afterKnown: '', counterNext: '', sameCard: false };
+  try {
+    await page.waitForSelector('.flashcard', { timeout: 30000 });
+    await page.evaluate(() => document.querySelector('.flashcard').scrollIntoView({ block: 'center' }));
+    await new Promise((r) => setTimeout(r, 800));
+    session.front = await page.$eval('.flashcard__text', (n) => n.textContent.trim());
+    session.label = await page.$eval('.flashcard__label', (n) => n.textContent.trim());
+    session.counter = await page.evaluate(() => {
+      const head = document.querySelector('.flashcard')?.closest('.card')?.querySelector('.card__head .caption');
+      return head ? head.textContent.trim() : '';
+    });
+    await shot('flash-1-front');
+    await page.click('.flashcard');
+    await new Promise((r) => setTimeout(r, 500));
+    session.afterFlip = await page.$eval('.flashcard__text', (n) => n.textContent.trim());
+    await shot('flash-2-back');
+    const btns = await page.$$('button');
+    for (const b of btns) {
+      const t = await page.evaluate((el) => el.textContent.trim(), b);
+      if (t === 'عرفت') { await b.click(); break; }
+    }
+    await new Promise((r) => setTimeout(r, 600));
+    const nextFront = await page.$eval('.flashcard__text', (n) => n.textContent.trim()).catch(() => '');
+    session.afterKnown = nextFront;
+    session.sameCard = nextFront === session.front;
+    session.counterNext = await page.evaluate(() => {
+      const head = document.querySelector('.flashcard')?.closest('.card')?.querySelector('.card__head .caption');
+      return head ? head.textContent.trim() : '';
+    });
+    await shot('flash-3-next');
+  } catch (e) {
+    session.error = String(e.message).slice(0, 160);
+  }
+  shots.push({ name: 'flashcards', path: '/sources/' + source, ...session });
+}
+
 console.log(JSON.stringify({ shots, errs }, null, 2));
 await browser.close();

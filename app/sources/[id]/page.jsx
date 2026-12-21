@@ -10,6 +10,9 @@ import { statusOf } from '../../../components/source-status';
 import { pagesCount } from '../../../lib/count';
 import { extractFormAction, ocrFormAction, moveSourceAction, copySourceAction, deleteSourceAction, secondPassFormAction } from '../actions';
 import { QuizPanel } from '../../../components/generate/quiz-panel';
+import { FlashcardsPanel } from '../../../components/generate/flashcards-panel';
+import { readCards } from '../../../lib/flashcards.mjs';
+import { keysFromEnv } from '../../../lib/models/chain.mjs';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,6 +27,7 @@ export default async function SourcePage({ params, searchParams }) {
     const source = await getSource({ userId: user.id, teamId: team.id, id });
     if (!source) return null;
     const pages = await listSourcePages({ sourceId: source.id });
+    const flashcards = await readCards({ sourceId: source.id }).catch(() => ({ cards: [] }));
     let fileUrl = null;
     if (source.storage_path) {
       try {
@@ -32,12 +36,14 @@ export default async function SourcePage({ params, searchParams }) {
         fileUrl = null;
       }
     }
-    return { source, pages, fileUrl };
+    return { source, pages, fileUrl, flashcards };
   });
 
   if (!data) redirect('/library');
 
-  const { source, fileUrl } = data;
+  const { source, fileUrl, flashcards } = data;
+  const envKeys = keysFromEnv();
+  const hasKey = !!(envKeys.gemini || envKeys.groq);
   const status = statusOf(source.status, source.empty_pages);
   const pages = forced === 'empty' ? [] : data.pages;
   const textPages = pages.filter((p) => (p.text || '').trim().length >= 40);
@@ -64,6 +70,9 @@ export default async function SourcePage({ params, searchParams }) {
         <div className="desk-grid">
           <div className="desk-col desk-col--main stack">
             {textPages.length ? <QuizPanel sourceId={source.id} title={source.title} /> : null}
+            {textPages.length ? (
+              <FlashcardsPanel sourceId={source.id} initialCards={flashcards.cards} hasKey={hasKey} />
+            ) : null}
 
             {reviewPages.length ? (
               <div className="card card--tint" data-testid="second-pass-card">

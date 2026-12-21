@@ -713,3 +713,20 @@ svg { display: block; }
   outline: 2px solid var(--accent);
   outline-offset: 4px;
 }
+
+/* ---------- فلاش كاردز ---------- */
+.flashcard {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 176px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  cursor: pointer;
+}
+.flashcard__label { font-size: var(--fs-xs); color: var(--text-3); }
+.flashcard__text { font-size: var(--fs-title); font-weight: var(--fw-title); line-height: 1.75; }
+.flashcard__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }

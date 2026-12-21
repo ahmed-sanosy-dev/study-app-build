@@ -30,5 +30,23 @@ if (!source) {
     ]);
   }
 }
+// كروت مراجعة مخزنة: الجلسة بتشتغل من غير مفتاح، فبنزرع ٣ كروت للقطات.
+const existingCards = await first("select count(*)::int c from flashcards f join artifacts a on a.id = f.artifact_id where a.source_id = $1", [source.id]);
+if (existingCards.c === 0) {
+  const art = await first(
+    `insert into artifacts (source_id, team_id, owner_id, scope, kind, lang, level, status, payload, page_count)
+     values ($1,$2,$3,'team','flashcards','ar','standard','done',$4,3) returning id`,
+    [source.id, teamId, userId, JSON.stringify({ count: 3 })],
+  );
+  const cards = [
+    ['إيه وظيفة القلب؟', 'عضلة مجوفة بتضخ الدم لكل الجسم.', 'القلب', 1],
+    ['أقوى حجرة في القلب؟', 'البطين الأيسر، لأنه بيضخ للدورة الكبيرة.', 'الغرف', 2],
+    ['وظيفة الصمام الميترالي؟', 'بيمنع رجوع الدم بين الأذين الأيسر والبطين الأيسر.', 'الصمامات', 3],
+  ];
+  for (const [front, back, concept, page] of cards) {
+    await query('insert into flashcards (artifact_id, page_number, front, back, concept) values ($1,$2,$3,$4,$5)', [art.id, page, front, back, concept]);
+  }
+}
+
 console.log(JSON.stringify({ email, password, sourceId: source.id }));
 process.exit(0);

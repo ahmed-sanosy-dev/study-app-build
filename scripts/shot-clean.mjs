@@ -1,10 +1,19 @@
 // لقطات نظيفة للشاشات الستة: مكتبة، محاضرة، شات المكتبة، الخطة، تقرير التقدم، الإعدادات.
 import puppeteer from 'puppeteer-core';
+import { readFileSync } from 'node:fs';
 const base = process.env.BASE || 'http://localhost:3100';
 const out = process.env.OUT || '/downloads';
 const email = process.env.EMAIL;
 const subject = process.env.SUBJECT || '';
 const source = process.env.SOURCE || '';
+// مصدر من غير كروت: بنقراه من ملف البذرة بدل ما نعدّل الـworkflow.
+let emptySource = process.env.EMPTY_SOURCE || '';
+if (!emptySource) {
+  try {
+    const seed = JSON.parse(readFileSync(process.env.SEED_JSON || '/tmp/seed.json', 'utf8'));
+    emptySource = seed.emptySourceId || '';
+  } catch {}
+}
 
 const browser = await puppeteer.launch({
   executablePath: '/usr/bin/google-chrome',
@@ -98,6 +107,38 @@ if (only.includes('flashcards') && source) {
     session.error = String(e.message).slice(0, 160);
   }
   shots.push({ name: 'flashcards', path: '/sources/' + source, ...session });
+}
+
+
+// حالة «مفيش كروت ومفيش مفتاح»: سطر واحد + زرار بيروح الإعدادات.
+if (only.includes('flashcards') && emptySource) {
+  const res = await page.goto(base + '/sources/' + emptySource, { waitUntil: 'domcontentloaded', timeout: 90000 });
+  const status = res ? res.status() : 0;
+  const empty = { status, message: '', settingsHref: '' };
+  try {
+    await page.waitForFunction(
+      () => [...document.querySelectorAll('.card h2')].some((h) => h.textContent.trim() === 'فلاش كاردز'),
+      { timeout: 30000 },
+    );
+    await page.evaluate(() => {
+      const h = [...document.querySelectorAll('.card h2')].find((n) => n.textContent.trim() === 'فلاش كاردز');
+      h?.closest('.card')?.scrollIntoView({ block: 'center' });
+    });
+    await new Promise((r) => setTimeout(r, 700));
+    empty.message = await page.evaluate(() => {
+      const h = [...document.querySelectorAll('.card h2')].find((n) => n.textContent.trim() === 'فلاش كاردز');
+      return h?.closest('.card')?.innerText.replace(/\s+/g, ' ').trim() || '';
+    });
+    empty.settingsHref = await page.evaluate(() => {
+      const h = [...document.querySelectorAll('.card h2')].find((n) => n.textContent.trim() === 'فلاش كاردز');
+      const a = h?.closest('.card')?.querySelector('a[href="/settings"]');
+      return a ? a.getAttribute('href') : '';
+    });
+    await shot('flash-4-nokey');
+  } catch (e) {
+    empty.error = String(e.message).slice(0, 160);
+  }
+  shots.push({ name: 'flashcards-empty', path: '/sources/' + emptySource, ...empty });
 }
 
 console.log(JSON.stringify({ shots, errs }, null, 2));

@@ -48,5 +48,22 @@ if (existingCards.c === 0) {
   }
 }
 
-console.log(JSON.stringify({ email, password, sourceId: source.id }));
+// محاضرة تانية من غير كروت: عشان لقطة حالة «مفيش كروت ومفيش مفتاح».
+let emptySource = await first("select id from sources where subject_id = $1 and title = 'CI lecture 2' limit 1", [subject.id]);
+if (!emptySource) {
+  emptySource = await first(
+    `insert into sources (subject_id, team_id, owner_id, scope, title, page_count, status)
+     values ($1,$2,$3,'team','CI lecture 2',2,'extracted') returning id`,
+    [subject.id, teamId, userId]
+  );
+  for (let n = 1; n <= 2; n++) {
+    await query('insert into pages (source_id, number, text) values ($1,$2,$3)', [
+      emptySource.id,
+      n,
+      'صفحة ' + n + ' نص تجريبي تاني للفصل التاني من المحاضرة. '.repeat(2),
+    ]);
+  }
+}
+
+console.log(JSON.stringify({ email, password, sourceId: source.id, emptySourceId: emptySource.id }));
 process.exit(0);

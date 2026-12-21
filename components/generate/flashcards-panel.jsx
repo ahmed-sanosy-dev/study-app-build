@@ -2,8 +2,21 @@
 
 // جلسة الفلاش كاردز: وش → اقلب → عرفت/لسه → الكارت اللي بعده.
 // الجلسة شغالة على الكروت المخزنة من غير مفتاح؛ المفتاح محتاجينه للتوليد بس.
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+
+// مفتاح المستخدم محفوظ على جهازه (نفس اللي بيتحفظ من الإعدادات) وبيتبعت في هيدر
+// الطلب للنداء ده بس — مش في الـbody ولا في الـquery، عشان مايتسجلش في أي لوج.
+function localKey() {
+  try {
+    const key = (localStorage.getItem('model_key') || '').trim();
+    if (!key) return null;
+    const provider = (localStorage.getItem('model_provider') || 'gemini').trim() || 'gemini';
+    return { key, provider };
+  } catch {
+    return null;
+  }
+}
 
 export function FlashcardsPanel({ sourceId, initialCards = [], hasKey = false }) {
   const [cards, setCards] = useState(initialCards);
@@ -19,13 +32,21 @@ export function FlashcardsPanel({ sourceId, initialCards = [], hasKey = false })
   const current = cards[index];
   const finished = total > 0 && index >= total;
 
+  // لو المستخدم حاطط مفتاحه على الجهاز، الحالة الابتدائية مش «مفيش مفتاح».
+  useEffect(() => {
+    if (localKey()) setError((current) => (current === 'no-key' ? '' : current));
+  }, []);
+
   const generate = useCallback(async () => {
     setBusy(true);
     setError('');
     try {
       const res = await fetch('/api/flashcards', {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: {
+          'content-type': 'application/json',
+          ...(localKey() ? { 'x-model-key': localKey().key, 'x-model-provider': localKey().provider } : {}),
+        },
         body: JSON.stringify({ sourceId }),
       });
       const data = await res.json();

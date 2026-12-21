@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { withUser } from '../../../lib/auth.mjs';
 import { myTeam, getSource } from '../../../lib/repo.mjs';
 import { readCards, generateCards } from '../../../lib/flashcards.mjs';
-import { keysFromEnv } from '../../../lib/models/chain.mjs';
+import { keysFromRequest } from '../../../lib/models/chain.mjs';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -32,7 +32,8 @@ export async function POST(request) {
   const sourceId = String(body?.sourceId || '');
   if (!sourceId) return NextResponse.json({ ok: false, error: 'المحاضرة مش محددة' }, { status: 400 });
 
-  const keys = keysFromEnv();
+  // المفتاح من هيدر الطلب (بتاع المستخدم) والـenv بديل.
+  const keys = keysFromRequest(request);
   if (!keys.gemini && !keys.groq) {
     return NextResponse.json({ ok: false, code: 'no-key' }, { status: 400 });
   }

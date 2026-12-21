@@ -220,6 +220,51 @@ if (only.includes('flashcards') && source) {
   shots.push({ name: 'essay', path: '/sources/' + source, ...essay });
 }
 
+// مفتاح المستخدم من المتصفح: الهيدر بيوصل للسيرفر فعلًا، والسيرفر بيستخدمه.
+// السيرفر هنا مفيهوش مفتاح env، فلو الهيدر اتنسي كان الرد 'no-key' مش فشل توليد.
+if (only.includes('flashcards') && emptySource) {
+  const res = await page.goto(base + '/sources/' + emptySource, { waitUntil: 'domcontentloaded', timeout: 90000 });
+  const header = { status: res ? res.status() : 0, methods: [], message: '', retryButton: false };
+  page.on('request', (r) => {
+    if (r.url().includes('/api/flashcards')) header.methods.push(r.method());
+  });
+  try {
+    await page.evaluate(() => {
+      localStorage.setItem('model_key', 'invalid-key-from-browser');
+      localStorage.setItem('model_provider', 'gemini');
+    });
+    await page.reload({ waitUntil: 'domcontentloaded', timeout: 90000 });
+    await page.waitForFunction(
+      () => [...document.querySelectorAll('button')].some((b) => b.textContent.trim() === 'ولّد كروت مراجعة'),
+      { timeout: 30000 },
+    );
+    for (const b of await page.$$('button')) {
+      const t = await page.evaluate((el) => el.textContent.trim(), b);
+      if (t === 'ولّد كروت مراجعة') { await b.click(); break; }
+    }
+    await page.waitForFunction(
+      () => [...document.querySelectorAll('button')].some((b) => b.textContent.trim() === 'جرّب تاني'),
+      { timeout: 60000 },
+    );
+    header.retryButton = true;
+    header.message = await page.evaluate(() => {
+      const h = [...document.querySelectorAll('.card h2')].find((n) => n.textContent.trim() === 'فلاش كاردز');
+      return h?.closest('.card')?.innerText.replace(/\s+/g, ' ').trim() || '';
+    });
+    header.preflight = header.methods.includes('OPTIONS');
+    await page.evaluate(() => {
+      const h = [...document.querySelectorAll('.card h2')].find((n) => n.textContent.trim() === 'فلاش كاردز');
+      h?.closest('.card')?.scrollIntoView({ block: 'center' });
+    });
+    await new Promise((r) => setTimeout(r, 500));
+    await shot('flash-7-userkey-failed');
+    await page.evaluate(() => { localStorage.removeItem('model_key'); localStorage.removeItem('model_provider'); });
+  } catch (e) {
+    header.error = String(e.message).slice(0, 180);
+  }
+  shots.push({ name: 'flashcards-user-key', path: '/sources/' + emptySource, ...header });
+}
+
 // الحالة التالتة: مفتاح موجود بس التوليد فشل (مفتاح غلط). بنشغّل سيرفر تاني
 // بنفس البناء بمفتاح غلط، فالفشل جاي من المزوّد نفسه مش من محاكاة في المتصفح.
 if (only.includes('flashcards') && emptySource && process.env.SKIP_FAIL !== '1') {

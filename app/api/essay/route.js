@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { withUser } from '../../../lib/auth.mjs';
 import { myTeam, getSource } from '../../../lib/repo.mjs';
 import { readEssays, generateEssays } from '../../../lib/essay.mjs';
-import { keysFromEnv } from '../../../lib/models/chain.mjs';
+import { keysFromRequest } from '../../../lib/models/chain.mjs';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -23,7 +23,8 @@ export async function GET(request) {
 
 // التوليد: محتاج مفتاح. من غير مفتاح بنقول للمستخدم يضيفه بدل ما نفشل بصمت.
 export async function POST(request) {
-  const keys = keysFromEnv();
+  // المفتاح من هيدر الطلب (بتاع المستخدم) والـenv بديل.
+  const keys = keysFromRequest(request);
   if (!keys.gemini && !keys.groq) {
     return NextResponse.json({ ok: false, code: 'no-key' }, { status: 200 });
   }

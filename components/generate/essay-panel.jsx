@@ -2,8 +2,21 @@
 
 // الأسئلة المقالية: سؤال مفتوح لكل مفهوم، وكل سؤال ليه «اعرض الإجابة النموذجية».
 // القراءة من المخزن شغالة من غير مفتاح؛ المفتاح للتوليد بس.
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+
+// مفتاح المستخدم محفوظ على جهازه (نفس اللي بيتحفظ من الإعدادات) وبيتبعت في هيدر
+// الطلب للنداء ده بس — مش في الـbody ولا في الـquery، عشان مايتسجلش في أي لوج.
+function localKey() {
+  try {
+    const key = (localStorage.getItem('model_key') || '').trim();
+    if (!key) return null;
+    const provider = (localStorage.getItem('model_provider') || 'gemini').trim() || 'gemini';
+    return { key, provider };
+  } catch {
+    return null;
+  }
+}
 
 export function EssayPanel({ sourceId, initialQuestions = [], hasKey = false }) {
   const [questions, setQuestions] = useState(initialQuestions);
@@ -11,13 +24,21 @@ export function EssayPanel({ sourceId, initialQuestions = [], hasKey = false }) 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(hasKey ? '' : 'no-key');
 
+  // لو المستخدم حاطط مفتاحه على الجهاز، الحالة الابتدائية مش «مفيش مفتاح».
+  useEffect(() => {
+    if (localKey()) setError((current) => (current === 'no-key' ? '' : current));
+  }, []);
+
   const generate = useCallback(async () => {
     setBusy(true);
     setError('');
     try {
       const res = await fetch('/api/essay', {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: {
+          'content-type': 'application/json',
+          ...(localKey() ? { 'x-model-key': localKey().key, 'x-model-provider': localKey().provider } : {}),
+        },
         body: JSON.stringify({ sourceId }),
       });
       const data = await res.json();

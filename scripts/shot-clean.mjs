@@ -228,6 +228,34 @@ if (only.includes('flashcards') && examId) {
   shots.push({ name: 'exam-sim', ...sim });
 }
 
+// إعادة التوليد بمستوى تاني: الزرار جوه كارت الكويز وبيبدّل المستوى فعلًا.
+if (only.includes('flashcards') && source) {
+  const regen = {};
+  try {
+    await page.goto(base + '/sources/' + source, { waitUntil: 'domcontentloaded', timeout: 90000 });
+    await page.waitForSelector('[data-testid="quiz-regenerate"]', { timeout: 30000 });
+    regen.label = await page.$eval('[data-testid="quiz-regenerate"]', (n) => n.textContent.trim());
+    regen.levelBefore = await page.evaluate(() => {
+      const on = [...document.querySelectorAll('[data-testid^="quiz-level-"]')].find((b) => b.className.includes('btn--primary'));
+      return on ? on.textContent.trim() : '';
+    });
+    await page.evaluate(() => document.querySelector('[data-testid="quiz-regenerate"]')?.scrollIntoView({ block: 'center' }));
+    await new Promise((r) => setTimeout(r, 400));
+    await shot('regen-1-button');
+    await page.click('[data-testid="quiz-regenerate"]');
+    await new Promise((r) => setTimeout(r, 2500));
+    regen.levelAfter = await page.evaluate(() => {
+      const on = [...document.querySelectorAll('[data-testid^="quiz-level-"]')].find((b) => b.className.includes('btn--primary'));
+      return on ? on.textContent.trim() : '';
+    });
+    regen.cardText = await page.evaluate(() => document.querySelector('[data-testid="quiz-panel"]')?.innerText.replace(/\s+/g, ' ').slice(0, 180) || '');
+    await shot('regen-2-switched');
+  } catch (e) {
+    regen.error = String(e.message).slice(0, 160);
+  }
+  shots.push({ name: 'quiz-regenerate', path: '/sources/' + source, ...regen });
+}
+
 // صفحة المحاضرة كاملة: عشان تبان أزرارها كلها مع بعض وهرمية الوزن البصري.
 if (only.includes('flashcards') && source) {
   await page.goto(base + '/sources/' + source, { waitUntil: 'domcontentloaded', timeout: 90000 });

@@ -4,7 +4,6 @@
 import { NextResponse } from 'next/server';
 import { withUser } from '../../../../../lib/auth.mjs';
 import { myTeam, getSource } from '../../../../../lib/repo.mjs';
-import { runOcrChunk, OCR_DEADLINE_MS } from '../../../../../lib/ocr-run.mjs';
 
 export const runtime = 'nodejs';
 export const maxDuration = 300;
@@ -12,6 +11,7 @@ export const dynamic = 'force-dynamic';
 
 export async function POST(request, { params }) {
   const { id } = await params;
+  const { runOcrChunk, OCR_DEADLINE_MS } = await import('../../../../../lib/ocr-run.mjs');
 
   let body = {};
   try {

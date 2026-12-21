@@ -175,7 +175,7 @@ export function QuizRunner({ questions = [], initialAttempt = null, onSave, page
                       data-testid="quiz-choice"
                       onClick={() => setAnswer(key, choice)}
                     >
-                      {String.fromCharCode(65 + choiceIndex)}. {choice}
+                      {['أ', 'ب', 'ج', 'د', 'هـ'][choiceIndex] || choiceIndex + 1}. {choice}
                     </button>
                   ))}
                 </div>

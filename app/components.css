@@ -735,6 +735,7 @@ svg { display: block; }
 .mindmap { display: flex; flex-direction: column; align-items: stretch; }
 .mindmap__root {
   align-self: flex-start;
+  margin-block-end: 6px;
   padding: 8px 12px;
   border-radius: var(--r-md);
   background: var(--accent);
@@ -744,7 +745,7 @@ svg { display: block; }
 .mindmap__count { font-size: var(--fs-xs); color: var(--text-2); }
 
 .mindmap__tree { list-style: none; margin: 0; padding: 0; padding-inline-start: 16px; }
-.mindmap__branch { position: relative; padding-inline-start: 14px; padding-block: 6px; }
+.mindmap__branch { position: relative; padding-inline-start: 8px; padding-block: 6px; }
 .mindmap__branch::after {
   content: '';
   position: absolute;
@@ -753,14 +754,14 @@ svg { display: block; }
   bottom: 0;
   border-inline-start: 2px solid var(--border);
 }
-.mindmap__branch:first-child::after { top: -12px; }
+.mindmap__branch:first-child::after { top: -6px; }
 .mindmap__branch:last-child::after { bottom: auto; height: 16px; }
 .mindmap__branch::before {
   content: '';
   position: absolute;
   inset-inline-start: -2px;
   top: 16px;
-  width: 16px;
+  width: 12px;
   border-top: 2px solid var(--border);
 }
 .mindmap__label { font-weight: var(--fw-title); }

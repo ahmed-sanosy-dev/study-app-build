@@ -288,7 +288,13 @@ if (only.includes('flashcards') && source) {
     });
     return out;
   });
-  await shot('lecture-full', true);
+  // لقطات viewport (مش fullPage) عشان الشريط السفلي الـfixed ميترسمش في نص الصورة.
+  await page.evaluate(() => document.querySelector('[data-testid="generate-hub"]')?.scrollIntoView({ block: 'center' }));
+  await new Promise((r) => setTimeout(r, 500));
+  await shot('hub-1');
+  await page.evaluate(() => document.querySelector('[data-testid="quiz-panel"]')?.scrollIntoView({ block: 'start' }));
+  await new Promise((r) => setTimeout(r, 500));
+  await shot('lecture-view-1');
   shots.push({ name: 'lecture-buttons', path: '/sources/' + source, weights });
 }
 

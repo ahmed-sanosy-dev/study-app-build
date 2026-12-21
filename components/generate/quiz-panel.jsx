@@ -315,7 +315,7 @@ export function QuizPanel({
               setLevel(nextLevel[0]);
             }}
           >
-            ولّد بمستوى تاني ({nextLevel[1]})
+            ولّد بمستوى تاني
           </button>
         ) : null}
 

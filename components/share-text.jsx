@@ -60,7 +60,7 @@ export function ShareText({ title = '', text = '' }) {
         <h2>نص المحاضرة</h2>
         {note ? <span className="caption" data-testid="share-note">{note}</span> : null}
       </div>
-      <p className="caption">تنسخه تحطه في واتساب أو تلخيص، أو تشاركه على طول.</p>
+      <p className="caption">تنسخه تحطه في واتساب أو تلخّصه، أو تشاركه على طول.</p>
       <div className="stack--row">
         <button className="btn btn--secondary grow" type="button" onClick={copy} data-testid="copy-text">
           انسخ النص

@@ -3,6 +3,7 @@
 // قسم «ولّد»: مكان واحد لأربع مولدات. الأزرار بتبعت حدث للمكوّن المسؤول
 // وبعدها بتنزّل الشاشة على نتيجته — والجلسات نفسها بتفضل ظاهرة تحت على طول.
 import { useCallback } from 'react';
+import { CheckIcon } from '../icons';
 
 const ITEMS = [
   { key: 'quiz', label: 'كويز وملخص', anchor: 'panel-quiz' },
@@ -38,7 +39,7 @@ export function GenerateHub({ status = {} }) {
             onClick={() => go(item)}
           >
             {item.label}
-            {status[item.key] ? ' ✓' : ''}
+            {status[item.key] ? <CheckIcon width={14} height={14} /> : null}
           </button>
         ))}
       </div>

@@ -10,15 +10,6 @@ import Link from 'next/link';
 function localKey() {
   try {
     const key = (localStorage.getItem('model_key') || '').trim();
-    // قسم «ولّد» بيطلب التوليد من هنا.
-  useEffect(() => {
-    const handler = (event) => {
-      if (event?.detail === 'flashcards') generate();
-    };
-    window.addEventListener('study:generate', handler);
-    return () => window.removeEventListener('study:generate', handler);
-  }, [generate]);
-
   if (!key) return null;
     const provider = (localStorage.getItem('model_provider') || 'gemini').trim() || 'gemini';
     return { key, provider };

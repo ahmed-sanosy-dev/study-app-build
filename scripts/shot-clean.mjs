@@ -289,6 +289,14 @@ if (only.includes('flashcards') && source) {
     return out;
   });
   // لقطات viewport (مش fullPage) عشان الشريط السفلي الـfixed ميترسمش في نص الصورة.
+  // توصيات النهاردة: لازم القسم يبقى موجود وفيه سطر واحد على الأقل قبل اللقطة.
+  await page.goto(base + '/', { waitUntil: 'networkidle0' });
+  await page.waitForSelector('[data-testid="recs"] .row__title', { timeout: 20000 });
+  const recCount = await page.evaluate(() => document.querySelectorAll('[data-testid="recs"] .row').length);
+  if (!recCount) throw new Error('recs section empty');
+  await page.evaluate(() => document.querySelector('[data-testid="recs"]')?.scrollIntoView({ block: 'center' }));
+  await new Promise((r) => setTimeout(r, 500));
+  await shot('recs-1');
   await page.evaluate(() => document.querySelector('[data-testid="generate-hub"]')?.scrollIntoView({ block: 'center' }));
   await new Promise((r) => setTimeout(r, 500));
   await shot('hub-1');

@@ -141,5 +141,13 @@ if (!emptySource) {
   }
 }
 
+// نقطة ضعف مستحقة: عشان قسم «توصيات النهاردة» في الرئيسية يبان بسطرين على الأقل.
+await query('delete from weak_points where owner_id = $1 and source_id = $2', [userId, source.id]);
+await query(
+  `insert into weak_points (source_id, owner_id, page_number, misses, last_seen, due_at, state)
+   values ($1,$2,3,3, now() - interval '2 days', now() - interval '1 day', 'weak')`,
+  [source.id, userId]
+);
+
 console.log(JSON.stringify({ email, password, sourceId: source.id, emptySourceId: emptySource.id, examId: exam.id }));
 process.exit(0);

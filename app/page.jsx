@@ -6,6 +6,7 @@ import { AppShell } from '../components/shell';
 import { EmptyState, ErrorState, ScreenSkeleton } from '../components/states';
 import { BellIcon, BookOpenIcon, CalendarIcon, CheckIcon, FileIcon, LibraryIcon, SlidersIcon, UploadIcon } from '../components/icons';
 import { pagesCount, countNoun, countPhrase } from '../lib/count';
+import { recommendations } from '../lib/recommendations';
 
 export const dynamic = 'force-dynamic';
 
@@ -54,12 +55,19 @@ export default async function HomePage({ searchParams }) {
     const summary = await librarySummary({ userId: user.id, teamId: team.id });
     const latest = await latestSource({ userId: user.id, teamId: team.id });
     const today = await todayStudy({ userId: user.id });
-    return { user, profile, team, summary, latest, today };
+    // التوصيات مش أساس الصفحة: لو فشلت، الصفحة تفتح عادي من غير القسم
+    let recs = [];
+    try {
+      recs = team ? await recommendations({ userId: user.id, teamId: team.id }) : [];
+    } catch (err) {
+      recs = [];
+    }
+    return { user, profile, team, summary, latest, today, recs };
   });
 
   if (!data) redirect('/login');
 
-  const { profile, team, summary, latest, today } = data;
+  const { profile, team, summary, latest, today, recs } = data;
   const name = firstName(profile, data.user.email);
 
   return (
@@ -94,6 +102,30 @@ export default async function HomePage({ searchParams }) {
                   </Link>
                 }
               />
+            ) : null}
+
+            {forced !== 'empty' && recs && recs.length ? (
+              <section className="section" data-testid="recs">
+                <div className="section__head">
+                  <h2>توصيات النهاردة</h2>
+                  <span className="caption">{recs.length === 1 ? 'اقتراح واحد' : `${recs.length} اقتراحات`}</span>
+                </div>
+                <div className="card card--flush">
+                  {recs.map((r) => (
+                    <div className="row" key={r.key}>
+                      <div className="row__text">
+                        <div className="row__title">
+                          <bdi>{r.title}</bdi>
+                        </div>
+                        <div className="row__sub">{r.reason}</div>
+                      </div>
+                      <Link className="btn btn--secondary btn--sm" href={r.href}>
+                        {r.action}
+                      </Link>
+                    </div>
+                  ))}
+                </div>
+              </section>
             ) : null}
 
             <section className="section">

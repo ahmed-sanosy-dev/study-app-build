@@ -730,3 +730,23 @@ svg { display: block; }
 .flashcard__label { font-size: var(--fs-xs); color: var(--text-3); }
 .flashcard__text { font-size: var(--fs-title); font-weight: var(--fw-title); line-height: 1.75; }
 .flashcard__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+/* ---------- الخريطة الذهنية ---------- */
+.mindmap { display: flex; flex-direction: column; gap: 10px; }
+.mindmap__root {
+  align-self: flex-start;
+  padding: 8px 12px;
+  border-radius: var(--r-md);
+  background: var(--accent);
+  color: #fff;
+  font-weight: var(--fw-title);
+}
+.mindmap__branch {
+  border-inline-start: 2px solid var(--border);
+  padding-inline-start: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.mindmap__label { font-weight: var(--fw-title); }
+.mindmap__leaves { margin: 0; padding-inline-start: 18px; display: flex; flex-direction: column; gap: 2px; }

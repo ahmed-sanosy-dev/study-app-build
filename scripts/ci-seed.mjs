@@ -97,6 +97,33 @@ if (!exam) {
   );
 }
 
+// خريطة ذهنية مخزنة (في artifacts.payload) عشان اللقطة من غير مفتاح.
+const existingMap = await first("select count(*)::int c from artifacts where source_id = $1 and kind = 'mindmap' and status = 'done'", [source.id]);
+if (existingMap.c === 0) {
+  const payload = {
+    root: 'القلب والدورة الدموية',
+    level: 'standard',
+    branches: [
+      { label: 'تركيب القلب', pageNumber: 1, children: [
+        { label: 'أربع حجرات', pageNumber: 1 },
+        { label: 'صمامات بتمنع الرجوع', pageNumber: 3 },
+      ] },
+      { label: 'وظيفة الضخ', pageNumber: 2, children: [
+        { label: 'البطين الأيسر أقوى', pageNumber: 2 },
+        { label: 'الدورة الكبيرة', pageNumber: 2 },
+      ] },
+      { label: 'الصمامات', pageNumber: 3, children: [
+        { label: 'الميترالي بين الأذين والبطين', pageNumber: 3 },
+      ] },
+    ],
+  };
+  await query(
+    `insert into artifacts (source_id, team_id, owner_id, scope, kind, lang, level, status, payload, page_count)
+     values ($1,$2,$3,'team','mindmap','ar','standard','done',$4,3)`,
+    [source.id, teamId, userId, JSON.stringify(payload)],
+  );
+}
+
 // محاضرة تانية من غير كروت: عشان لقطة حالة «مفيش كروت ومفيش مفتاح».
 let emptySource = await first("select id from sources where subject_id = $1 and title = 'CI lecture 2' limit 1", [subject.id]);
 if (!emptySource) {

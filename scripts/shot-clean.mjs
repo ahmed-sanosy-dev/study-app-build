@@ -258,6 +258,24 @@ if (only.includes('flashcards') && source) {
   shots.push({ name: 'quiz-regenerate', path: '/sources/' + source, ...regen });
 }
 
+// الخريطة الذهنية: الجذر والفروع والنقط، من غير أي مفتاح.
+if (only.includes('flashcards') && source) {
+  const map = {};
+  try {
+    await page.goto(base + '/sources/' + source, { waitUntil: 'domcontentloaded', timeout: 90000 });
+    await page.waitForSelector('[data-testid="mindmap-root"]', { timeout: 30000 });
+    map.root = await page.$eval('[data-testid="mindmap-root"]', (n) => n.textContent.trim());
+    map.branches = await page.evaluate(() => document.querySelectorAll('.mindmap__branch').length);
+    map.leaves = await page.evaluate(() => document.querySelectorAll('.mindmap__leaves li').length);
+    await page.evaluate(() => document.querySelector('[data-testid="mindmap-panel"]')?.scrollIntoView({ block: 'center' }));
+    await new Promise((r) => setTimeout(r, 600));
+    await shot('mindmap-1');
+  } catch (e) {
+    map.error = String(e.message).slice(0, 160);
+  }
+  shots.push({ name: 'mindmap', path: '/sources/' + source, ...map });
+}
+
 // صفحة المحاضرة كاملة: عشان تبان أزرارها كلها مع بعض وهرمية الوزن البصري.
 if (only.includes('flashcards') && source) {
   await page.goto(base + '/sources/' + source, { waitUntil: 'domcontentloaded', timeout: 90000 });

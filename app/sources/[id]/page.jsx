@@ -14,6 +14,8 @@ import { QuizPanel } from '../../../components/generate/quiz-panel';
 import { FlashcardsPanel } from '../../../components/generate/flashcards-panel';
 import { EssayPanel } from '../../../components/generate/essay-panel';
 import { ShareText } from '../../../components/share-text';
+import { MindmapPanel } from '../../../components/generate/mindmap-panel';
+import { readMindmap } from '../../../lib/mindmap.mjs';
 import { readEssays } from '../../../lib/essay.mjs';
 import { readCards } from '../../../lib/flashcards.mjs';
 import { keysFromEnv } from '../../../lib/models/chain.mjs';
@@ -33,6 +35,7 @@ export default async function SourcePage({ params, searchParams }) {
     const pages = await listSourcePages({ sourceId: source.id });
     const flashcards = await readCards({ sourceId: source.id }).catch(() => ({ cards: [] }));
     const essays = await readEssays({ sourceId: source.id }).catch(() => ({ questions: [] }));
+    const mindmap = await readMindmap({ sourceId: source.id }).catch(() => ({ root: '', branches: [] }));
     let fileUrl = null;
     if (source.storage_path) {
       try {
@@ -41,12 +44,12 @@ export default async function SourcePage({ params, searchParams }) {
         fileUrl = null;
       }
     }
-    return { source, pages, fileUrl, flashcards, essays };
+    return { source, pages, fileUrl, flashcards, essays, mindmap };
   });
 
   if (!data) redirect('/library');
 
-  const { source, fileUrl, flashcards, essays } = data;
+  const { source, fileUrl, flashcards, essays, mindmap } = data;
   const envKeys = keysFromEnv();
   const hasKey = !!(envKeys.gemini || envKeys.groq);
   const status = statusOf(source.status, source.empty_pages);
@@ -85,6 +88,9 @@ export default async function SourcePage({ params, searchParams }) {
             ) : null}
             {textPages.length ? (
               <EssayPanel sourceId={source.id} initialQuestions={essays.questions} hasKey={hasKey} />
+            ) : null}
+            {textPages.length ? (
+              <MindmapPanel sourceId={source.id} initialMap={mindmap} hasKey={hasKey} />
             ) : null}
 
             {reviewPages.length ? (

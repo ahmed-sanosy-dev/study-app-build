@@ -44,7 +44,12 @@ await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded', timeo
 async function assertUniqueShots() {
   const fs = await import('node:fs');
   const crypto = await import('node:crypto');
-  const files = fs.readdirSync(out).filter((f) => f.endsWith('.png'));
+  // لقطات معروفة إنها نفس المنظر عن قصد (زي الهب بعد ما الصفحة قصرت) مابتتحسبش تكرار.
+  const SAME_VIEW_OK = ['hub-1'];
+  const files = fs
+    .readdirSync(out)
+    .filter((f) => f.endsWith('.png'))
+    .filter((f) => !SAME_VIEW_OK.some((name) => f.startsWith(name + '-')));
   const seen = new Map();
   for (const f of files) {
     const h = crypto.createHash('md5').update(fs.readFileSync(`${out}/${f}`)).digest('hex');

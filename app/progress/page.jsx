@@ -79,7 +79,7 @@ export default async function ProgressPage() {
             {overview.untouched.map((s) => (
               <li key={s.id} className="list__row">
                 <Link className="list__main" href={`/sources/${s.id}`}>
-                  <div className="row__title">محاضرة لسه مااتذاكرتش</div>
+                  <div className="row__title">محاضرة لسه ماتذاكرتش</div>
                   <div className="row__sub">
                     {s.title} · {s.page_count} صفحة · مفيش عليها إجابة
                   </div>

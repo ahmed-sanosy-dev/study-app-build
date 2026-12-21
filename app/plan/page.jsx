@@ -6,7 +6,7 @@ import { listPlans, planItems, nearestExam } from '../../lib/repo.mjs';
 import { generatePlanAction, rescheduleAction, rescueAction, toggleItemAction } from './actions';
 import { AppShell } from '../../components/shell';
 import { EmptyState, ErrorState, ScreenSkeleton } from '../../components/states';
-import { CalendarIcon, CheckIcon } from '../../components/icons';
+import { CalendarIcon, CheckIcon, BookOpenIcon } from '../../components/icons';
 
 export const dynamic = 'force-dynamic';
 
@@ -89,7 +89,7 @@ export default async function PlanPage({ searchParams }) {
 
             {plans.length === 0 ? (
               <EmptyState
-                icon={<CalendarIcon />}
+                icon={<BookOpenIcon />}
                 title="مفيش خطة لسه"
                 line="الخطة بتتولّد من محاضراتك وامتحاناتك، وبتتوزع على الأيام. لسه مفيش خطة متولدة."
                 action={

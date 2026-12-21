@@ -2,21 +2,27 @@ import './theme.css';
 import './components.css';
 import './app.css';
 import { cookies } from 'next/headers';
-import { Cairo, IBM_Plex_Sans_Arabic } from 'next/font/google';
+import localFont from 'next/font/local';
 import PwaRegister from '../components/pwa-register';
 import { APP_NAME, APP_DESCRIPTION, APP_THEME_COLOR } from '../lib/app-identity.mjs';
 
 // العناوين 24px وطالع بخط Cairo، وكل حاجة تانية IBM Plex Sans Arabic (أوزانه بتقف عند 700)
-const cairo = Cairo({
-  subsets: ['arabic', 'latin'],
-  weight: ['400', '500', '600', '700', '800', '900'],
+// الخطوط محلية في app/fonts: البناء مابيعتمدش على شبكة، وأي نشر مايفشلش
+// بسبب إن Google Fonts مش راد. Cairo متغيّر (وزن 200–1000)، وPlex بأربعة أوزان.
+const cairo = localFont({
+  src: './fonts/Cairo-Variable.ttf',
+  weight: '200 1000',
   variable: '--font-cairo',
   display: 'swap',
 });
 
-const plex = IBM_Plex_Sans_Arabic({
-  subsets: ['arabic', 'latin'],
-  weight: ['400', '500', '600', '700'],
+const plex = localFont({
+  src: [
+    { path: './fonts/IBMPlexSansArabic-Regular.ttf', weight: '400', style: 'normal' },
+    { path: './fonts/IBMPlexSansArabic-Medium.ttf', weight: '500', style: 'normal' },
+    { path: './fonts/IBMPlexSansArabic-SemiBold.ttf', weight: '600', style: 'normal' },
+    { path: './fonts/IBMPlexSansArabic-Bold.ttf', weight: '700', style: 'normal' },
+  ],
   variable: '--font-plex',
   display: 'swap',
 });

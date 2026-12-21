@@ -5,7 +5,7 @@ export const dynamic = 'force-dynamic';
 
 const STORED = [
   ['حسابك', 'الاسم والإيميل (profiles, team_members). كلمة السر متخزنة مشفّرة عند مزوّد الدخول، ومابنشوفهاش.'],
-  ['محاضراتك', 'نص الصفحات اللي استخرجته (sources, pages, chunks) والمحاضرات اللي رفعتها أو ربطتها من درايف.'],
+  ['محاضراتك', 'نص الصفحات اللي استخرجته (المحاضرات والصفحات والمقاطع) والمحاضرات اللي رفعتها أو ربطتها من درايف.'],
   ['اللي اتولد من المحاضرات', 'الأسئلة والبطاقات والمقالي والخريطة والملخصات (artifacts, flashcards, quiz_questions, concepts, digests).'],
   ['مذاكرتك', 'الجلسات والمحاولات والإجابات (study_sessions, attempts, exams, pre_exam_sessions, pomodoro_sessions, plan_items, weak_points).'],
   ['الشات', 'الأسئلة والردود والاقتباسات (chat_sessions, chat_messages).'],

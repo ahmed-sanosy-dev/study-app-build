@@ -304,7 +304,7 @@ export default async function SourcePage({ params, searchParams }) {
 
             <div className="card">
               <div className="row__title">حذف</div>
-              <p className="small mt-2">الحذف بيشيل الصفحات والـchunks، والملف من التخزين لما مفيش حاجة تانية بتشاور عليه.</p>
+              <p className="small mt-2">الحذف بيشيل الصفحات والمقاطع المستخرجة منها، والملف من التخزين لما مفيش حاجة تانية بتعتمد عليه.</p>
               <form action={deleteSourceAction}>
                 <input type="hidden" name="source_id" value={source.id} />
                 <button className="btn btn--danger btn--block btn--sm mt-3" type="submit">

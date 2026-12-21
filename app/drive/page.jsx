@@ -5,6 +5,7 @@ import { driveConfig, driveCredential } from '../../lib/drive.mjs';
 import { driveMode, listFolders, listPdfs } from '../../lib/drive-api.mjs';
 import { countPhrase } from '../../lib/count';
 import { DriveImport } from '../../components/drive-import';
+import { ChevronIcon } from '../../components/icons';
 import { AppShell } from '../../components/shell';
 
 export const dynamic = 'force-dynamic';
@@ -24,7 +25,7 @@ export default async function DrivePage({ searchParams }) {
   const config = driveConfig();
 
   return (
-    <AppShell crumb="درايف" title="درايف">
+    <AppShell crumb="درايف" title="فولدراتك">
       {search.error ? <div className="card muted">{String(search.error)}</div> : null}
       {search.connected === '1' ? <div className="card muted">درايف اتوصل.</div> : null}
 
@@ -49,6 +50,9 @@ export default async function DrivePage({ searchParams }) {
                   </div>
                   <div className="row__sub">{f.count === null ? 'افتح تشوف الملفات' : countPhrase(f.count, 'file')}</div>
                 </Link>
+                <span className="list__go" aria-hidden="true">
+                  <ChevronIcon width={16} height={16} />
+                </span>
               </li>
             ))}
           </ul>
@@ -69,7 +73,7 @@ export default async function DrivePage({ searchParams }) {
                 <li className="list__row" key={f.id}>
                   <div className="list__main">
                     <div className="row__title">
-                      <bdi>{f.name}</bdi>
+                      <bdi>{String(f.name).replace(/\.pdf$/i, '')}</bdi>
                     </div>
                   </div>
                 </li>
@@ -80,7 +84,7 @@ export default async function DrivePage({ searchParams }) {
         </section>
       ) : null}
 
-      {!config.configured ? (
+      {mode === 'off' && !config.configured ? (
         <section className="card">
           <div className="card__title">الربط مش متظبط على السيرفر</div>
           <div className="muted">

@@ -148,6 +148,13 @@ await query(
    values ($1,$2,3,3, now() - interval '2 days', now() - interval '1 day', 'weak')`,
   [source.id, userId]
 );
+// نقطتين كمان مستحقين، عشان صفحة المراجعة المتباعدة تبان بدور كامل مش بكارت واحد.
+await query(
+  `insert into weak_points (source_id, owner_id, page_number, misses, last_seen, due_at, state)
+   values ($1,$2,1,2, now() - interval '3 days', now() - interval '2 days', 'weak'),
+          ($1,$2,2,1, now() - interval '1 day', now() - interval '1 hour', 'learning')`,
+  [source.id, userId]
+);
 
 console.log(JSON.stringify({ email, password, sourceId: source.id, emptySourceId: emptySource.id, examId: exam.id }));
 process.exit(0);

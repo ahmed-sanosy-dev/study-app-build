@@ -112,11 +112,16 @@ export default async function HomePage({ searchParams }) {
                 </div>
                 <div className="card card--flush">
                   {recs.map((r) => (
-                    <div className="row" key={r.key}>
+                    <div className={r.hero ? 'row row--hero' : 'row'} key={r.key}>
                       <div className="row__text">
                         <div className="row__title">
                           <bdi>{r.title}</bdi>
                         </div>
+                        {r.context ? (
+                          <div className="caption">
+                            <bdi>{r.context}</bdi>
+                          </div>
+                        ) : null}
                         <div className="row__sub">{r.reason}</div>
                       </div>
                       <Link className="btn btn--secondary btn--sm" href={r.href}>
@@ -131,7 +136,7 @@ export default async function HomePage({ searchParams }) {
             <section className="section">
               <div className="section__head">
                 <h2>مذاكرة النهاردة</h2>
-                {today?.sessions ? <span className="caption">{countPhrase(today.minutes, 'minute')}</span> : null}
+                
               </div>
               {forced === 'empty' || !today?.sessions ? (
                 <div className="card">
@@ -150,7 +155,13 @@ export default async function HomePage({ searchParams }) {
                       <CheckIcon />
                     </span>
                     <div className="row__text">
-                      <div className="row__title">{countPhrase(today.sessions, 'session')}</div>
+                      <div className="row__title">
+                      {today.minutes > 0
+                        ? countPhrase(today.minutes, 'minute')
+                        : today.sessions === 1
+                          ? '1 جلسة'
+                          : countPhrase(today.sessions, 'session')}
+                    </div>
                       <div className="row__sub">{today.minutes === 0 ? 'الوقت بيتسجل أول ما تفتح محاضرة' : countPhrase(today.minutes, 'minute') + ' مذاكرة'}</div>
                     </div>
                   </div>

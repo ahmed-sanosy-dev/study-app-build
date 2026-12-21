@@ -402,6 +402,10 @@ svg { display: block; }
   padding: 10px 4px;
 }
 .row + .row { border-top: 1px solid var(--border); }
+
+/* صف الامتحان في التوصيات: أهم صف، فبيبان بخلفية مارون خفيفة مش نفس وزن الباقي */
+.row--hero { background: var(--accent-soft); }
+.card--flush > .row--hero { padding-inline: 14px; }
 .row__text { flex: 1 1 auto; min-width: 0; }
 .row__title { font-size: var(--fs-title); font-weight: var(--fw-title); line-height: 1.45; }
 .row__sub { font-size: var(--fs-sm); color: var(--text-2); line-height: 1.5; margin-top: 1px; }

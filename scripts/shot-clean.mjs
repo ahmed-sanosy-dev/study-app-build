@@ -294,6 +294,22 @@ if (only.includes('flashcards') && source) {
   await page.waitForSelector('[data-testid="recs"] .row__title', { timeout: 20000 });
   const recCount = await page.evaluate(() => document.querySelectorAll('[data-testid="recs"] .row').length);
   if (!recCount) throw new Error('recs section empty');
+  // المراجعة المتباعدة: كارت، إجابة، وشاشة الخلاص.
+  await page.goto(base + '/review', { waitUntil: 'networkidle0' });
+  await page.waitForSelector('[data-testid="review-card"]', { timeout: 20000 });
+  await new Promise((r) => setTimeout(r, 400));
+  await shot('review-1');
+  const buttons = await page.$$('[data-testid="review-card"] button.btn');
+  if (buttons.length < 2) throw new Error('review buttons missing');
+  for (let i = 0; i < 3; i++) {
+    const btns = await page.$$('[data-testid="review-card"] button.btn');
+    if (!btns.length) break;
+    await btns[0].click();
+    await new Promise((r) => setTimeout(r, 900));
+  }
+  await page.waitForSelector('[data-testid="review-done"]', { timeout: 15000 });
+  await new Promise((r) => setTimeout(r, 400));
+  await shot('review-2-done');
   await page.evaluate(() => document.querySelector('[data-testid="recs"]')?.scrollIntoView({ block: 'center' }));
   await new Promise((r) => setTimeout(r, 500));
   await shot('recs-1');

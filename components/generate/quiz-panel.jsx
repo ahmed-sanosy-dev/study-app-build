@@ -6,6 +6,7 @@
 // بتيجي الصفحات وفين بيتخزن المخرج.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { QuizRunner } from './quiz-runner';
+import { pluralizeAr } from '../../lib/ar.mjs';
 
 const LEVELS = [
   ['light', 'مختصر'],
@@ -48,6 +49,9 @@ export function QuizPanel({
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(null);
   const inFlight = useRef(false);
+  const autoNext = useRef(false);
+  const generateRef = useRef(null);
+  const [storedLevels, setStoredLevels] = useState([]);
 
   const loadStored = useCallback(
     async (nextLevel) => {
@@ -111,11 +115,14 @@ export function QuizPanel({
       }
       const res = await fetch('/api/generate?sourceId=' + encodeURIComponent(sourceId), { cache: 'no-store' });
       const data = await res.json();
+      setStoredLevels((data?.levels || []).map((row) => row.level).filter(Boolean));
       return data?.levels?.[0]?.level || 'standard';
     } catch {
       return 'standard';
     }
   }, [mode, sourceId, loadLocalLevels]);
+
+  const nextLevel = LEVELS.find(([value]) => !storedLevels.includes(value)) || null;
 
   const levelInited = useRef(false);
   useEffect(() => {
@@ -148,6 +155,10 @@ export function QuizPanel({
       } else {
         setResult(null);
         setState('empty');
+        if (autoNext.current) {
+          autoNext.current = false;
+          setTimeout(() => generateRef.current?.(), 0);
+        }
       }
     })();
     return () => {
@@ -230,13 +241,16 @@ export function QuizPanel({
     }
   }, [level, loadPages, loadStored, mode, onStored, pages, runBackground, sourceId, title]);
 
+  // بنستخدم النداء ده من زرار «ولّد بمستوى تاني» بعد ما المستوى يتغيّر.
+  generateRef.current = generate;
+
   const resumeTime = formatResume(paused?.resumeAt);
 
   return (
     <section className="section section--flush" data-testid="quiz-panel">
       <div className="section__head">
         <h2>الكويز والملخص</h2>
-        <span className="caption">{result ? result.questions?.length + ' سؤال' : 'لسه ما اتولّدش'}</span>
+        <span className="caption">{result ? pluralizeAr(result.questions?.length || 0, 'سؤال واحد', 'سؤالان', 'أسئلة') : 'لسه ما اتولّدش'}</span>
       </div>
       <div className="card stack">
         <div className="row__text">
@@ -262,6 +276,20 @@ export function QuizPanel({
         {state === 'empty' ? (
           <button className="btn btn--primary btn--block" type="button" data-testid="quiz-generate" onClick={generate}>
             اعمل الكويز والملخص
+          </button>
+        ) : null}
+
+        {state === 'ready' && nextLevel ? (
+          <button
+            className="btn btn--secondary btn--block btn--sm"
+            type="button"
+            data-testid="quiz-regenerate"
+            onClick={() => {
+              autoNext.current = true;
+              setLevel(nextLevel[0]);
+            }}
+          >
+            ولّد بمستوى تاني ({nextLevel[1]})
           </button>
         ) : null}
 

@@ -12,6 +12,7 @@ import { extractFormAction, ocrFormAction, moveSourceAction, copySourceAction, d
 import { QuizPanel } from '../../../components/generate/quiz-panel';
 import { FlashcardsPanel } from '../../../components/generate/flashcards-panel';
 import { EssayPanel } from '../../../components/generate/essay-panel';
+import { ShareText } from '../../../components/share-text';
 import { readEssays } from '../../../lib/essay.mjs';
 import { readCards } from '../../../lib/flashcards.mjs';
 import { keysFromEnv } from '../../../lib/models/chain.mjs';
@@ -47,6 +48,8 @@ export default async function SourcePage({ params, searchParams }) {
   const { source, fileUrl, flashcards, essays } = data;
   const envKeys = keysFromEnv();
   const hasKey = !!(envKeys.gemini || envKeys.groq);
+  // النص اللي بيتنسخ/بيتشارك: عنوان المحاضرة وبعدين نص كل صفحة بالترتيب.
+  const lectureText = [source.title, ...textPages.map((p) => String(p.text || '').trim()).filter(Boolean)].join('\n\n');
   const status = statusOf(source.status, source.empty_pages);
   const pages = forced === 'empty' ? [] : data.pages;
   const textPages = pages.filter((p) => (p.text || '').trim().length >= 40);
@@ -72,6 +75,9 @@ export default async function SourcePage({ params, searchParams }) {
       ) : (
         <div className="desk-grid">
           <div className="desk-col desk-col--main stack">
+            {textPages.length ? (
+              <ShareText title={source.title} text={lectureText} />
+            ) : null}
             {textPages.length ? <QuizPanel sourceId={source.id} title={source.title} /> : null}
             {textPages.length ? (
               <FlashcardsPanel sourceId={source.id} initialCards={flashcards.cards} hasKey={hasKey} />

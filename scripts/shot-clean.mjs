@@ -155,6 +155,33 @@ if (only.includes('flashcards') && emptySource) {
   shots.push({ name: 'flashcards-empty', path: '/sources/' + emptySource, ...empty });
 }
 
+// نسخ ومشاركة النص: الزرار بينسخ فعلًا والحالة بتظهر.
+if (only.includes('flashcards') && source) {
+  const res = await page.goto(base + '/sources/' + source, { waitUntil: 'domcontentloaded', timeout: 90000 });
+  const share = { status: res ? res.status() : 0, note: '', clipboard: '' };
+  try {
+    await page.waitForSelector('[data-testid="copy-text"]', { timeout: 30000 });
+    await page.evaluate(() => {
+      try {
+        window.__copied = '';
+        navigator.clipboard.writeText = async (v) => { window.__copied = String(v); };
+      } catch {}
+    });
+    await page.evaluate(() => document.querySelector('[data-testid="copy-text"]').scrollIntoView({ block: 'center' }));
+    await new Promise((r) => setTimeout(r, 400));
+    await page.click('[data-testid="copy-text"]');
+    await page.waitForSelector('[data-testid="share-note"]', { timeout: 10000 });
+    share.note = await page.$eval('[data-testid="share-note"]', (n) => n.textContent.trim());
+    share.clipboard = await page.evaluate(() => String(window.__copied || '').slice(0, 80));
+    share.length = await page.evaluate(() => String(window.__copied || '').length);
+    await new Promise((r) => setTimeout(r, 400));
+    await shot('share-1-copied');
+  } catch (e) {
+    share.error = String(e.message).slice(0, 160);
+  }
+  shots.push({ name: 'share-text', path: '/sources/' + source, ...share });
+}
+
 // الأسئلة المقالية: السؤال ظاهر، والإجابة النموذجية بتتفتح بالزرار.
 if (only.includes('flashcards') && source) {
   const res = await page.goto(base + '/sources/' + source, { waitUntil: 'domcontentloaded', timeout: 90000 });

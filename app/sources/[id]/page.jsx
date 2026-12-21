@@ -85,16 +85,7 @@ export default async function SourcePage({ params, searchParams }) {
         <div className="desk-grid">
           <div className="desk-col desk-col--main stack">
             {textPages.length ? (
-              <ShareText title={source.title} text={lectureText} />
-            ) : null}
-            {textPages.length ? (
-              <section className="card stack">
-                <div className="card__head">
-                  <h2>تصدير</h2>
-                  <span className="caption">مستند في درايف</span>
-                </div>
-                <DriveExport sourceId={source.id} />
-              </section>
+              <ShareText title={source.title} text={lectureText} extra={<DriveExport sourceId={source.id} />} />
             ) : null}
             {textPages.length ? (
               <GenerateHub

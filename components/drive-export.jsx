@@ -1,6 +1,7 @@
 'use client';
 // «صدّر كـ Google Doc»: بينشئ المستند في درايف وبيعرض اسمه أو سبب الفشل.
 import { useState } from 'react';
+import Link from 'next/link';
 
 export function DriveExport({ sourceId }) {
   const [state, setState] = useState(null);
@@ -25,12 +26,25 @@ export function DriveExport({ sourceId }) {
 
   return (
     <div className="stack" data-testid="drive-export">
-      <button type="button" className="btn btn--secondary btn--sm" onClick={run} disabled={busy}>
-        {busy ? 'بيصدّر…' : 'صدّر كـ Google Doc'}
+      <button type="button" className="btn btn--secondary grow" onClick={run} disabled={busy}>
+        {busy ? 'بيصدّر…' : 'صدّر إلى Google Docs'}
       </button>
       {state ? (
         <div className="muted" data-testid="drive-export-result">
-          {state.ok ? `اتعمل المستند: ${state.name}` : state.error || 'التصدير مش ناجح'}
+          {state.ok ? (
+            <>
+              اتعمل المستند: {state.name} —{' '}
+              {state.link && state.link.startsWith('/') ? (
+                <Link href={state.link}>افتح المستند</Link>
+              ) : state.link ? (
+                <a href={state.link} target="_blank" rel="noreferrer">
+                  افتح المستند
+                </a>
+              ) : null}
+            </>
+          ) : (
+            state.error || 'التصدير مش ناجح'
+          )}
         </div>
       ) : null}
     </div>

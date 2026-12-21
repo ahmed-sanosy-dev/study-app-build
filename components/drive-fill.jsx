@@ -30,7 +30,7 @@ export function DriveFill({ folderId, gaps }) {
 
   return (
     <div className="stack" data-testid="drive-fill">
-      <button type="button" className="btn btn--secondary btn--sm" onClick={run} disabled={busy}>
+      <button type="button" className="btn btn--primary btn--sm" onClick={run} disabled={busy}>
         {busy ? 'بيكمّل…' : 'كمّل الناقص'}
       </button>
       {state ? (

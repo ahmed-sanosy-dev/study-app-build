@@ -4,7 +4,7 @@
 // لو المتصفح مش بيدعم المشاركة، بننسخ بدالها ونقول للمستخدم.
 import { useCallback, useState } from 'react';
 
-export function ShareText({ title = '', text = '' }) {
+export function ShareText({ title = '', text = '', extra = null }) {
   const [note, setNote] = useState('');
 
   const copy = useCallback(async () => {
@@ -68,6 +68,7 @@ export function ShareText({ title = '', text = '' }) {
         <button className="btn btn--secondary grow" type="button" onClick={share} data-testid="share-text">
           شارك
         </button>
+        {extra}
       </div>
     </section>
   );

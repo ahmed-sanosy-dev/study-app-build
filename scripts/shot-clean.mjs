@@ -311,6 +311,13 @@ if (only.includes('flashcards') && source) {
   await page.waitForSelector('[data-testid="drive-export-result"]', { timeout: 60000 });
   await new Promise((r) => setTimeout(r, 400));
   await shot('export-2-done');
+  // لينك «افتح المستند» لازم يفتح حاجة فعلًا، مش نص على الشاشة.
+  const openLink = await page.$('[data-testid="drive-export-result"] a');
+  if (!openLink) throw new Error('no open-document link after export');
+  await openLink.click();
+  await page.waitForSelector('[data-testid="exported-doc"]', { timeout: 30000 });
+  await new Promise((r) => setTimeout(r, 400));
+  await shot('export-3-opened');
 
   // فولدرات درايف: القايمة، ملفات فولدر، والاستيراد نفسه.
   await page.goto(base + '/drive', { waitUntil: 'networkidle0' });

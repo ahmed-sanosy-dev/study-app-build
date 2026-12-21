@@ -118,7 +118,11 @@ svg { display: block; }
   box-shadow: var(--shadow-card);
 }
 .card--tint { background: var(--tint); border-color: var(--tint-border); }
-.card--flush { padding: 6px; }
+/* كارت فيه صفوف: الحشو الأفقي بيتشال من الكارت ويتحط على الصفوف،
+   فالفواصل بتوصل لحدّ الكارت بدل ما توقف قبله بـ6 بكسل.
+   الحشو الرأسي بيفضل 6px، والحشو الأفقي الكلي للصف يفضل 10px (6+4) زي الأول. */
+.card--flush { padding-block: 6px; padding-inline: 0; }
+.card--flush > .row { padding-inline: 10px; }
 .card--raised { box-shadow: var(--shadow-raised); }
 .card__head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .card__foot { display: flex; gap: 8px; margin-top: 14px; }

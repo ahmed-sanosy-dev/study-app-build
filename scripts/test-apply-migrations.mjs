@@ -115,11 +115,22 @@ async function main() {
 
   report.ok = rolledBack && failed.code !== 0 && okRun.code === 0 && applied && bad.code !== 0;
 
-  await admin(`drop database if exists ${scratchName} with (force)`);
-  report.steps.push({ step: 'cleanup', dropped: scratchName });
+  // النتيجة تتطبع قبل التنظيف: فشل التنظيف مش سبب لضياع الدليل.
   console.log(JSON.stringify(report));
+
+  try {
+    await admin(`drop database if exists ${scratchName} with (force)`);
+  } catch (err) {
+    console.error('[cleanup] ' + String(err.message || err).slice(0, 120));
+  }
   process.exit(report.ok ? 0 : 1);
 }
+
+// قاعدة مؤقتة بتتقفل بقوة، وساعات الاتصال بيتقطع من تحت pg — منسيبها توقع العملية.
+process.on('uncaughtException', (err) => {
+  console.error('[uncaught] ' + String(err.message || err).slice(0, 120));
+  process.exit(report.ok ? 0 : 1);
+});
 
 main().catch(async (err) => {
   console.log(JSON.stringify({ ok: false, error: String(err.message || err).slice(0, 300), steps: report.steps }));

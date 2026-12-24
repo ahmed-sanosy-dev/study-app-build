@@ -47,6 +47,18 @@ async function columns(url, table) {
   }
 }
 
+async function checkScript(url) {
+  try {
+    const { stdout } = await run('node', ['scripts/apply-prod-migrations.mjs', '--check'], {
+      env: { ...process.env, DATABASE_URL: url },
+      maxBuffer: 1024 * 1024 * 16,
+    });
+    return { code: 0, json: JSON.parse(stdout) };
+  } catch (err) {
+    return { code: err.code ?? 1, json: null, out: String(err.stdout || '') + String(err.stderr || '') };
+  }
+}
+
 async function applyScript(url, extraEnv = {}) {
   try {
     const { stdout, stderr } = await run('node', ['scripts/apply-prod-migrations.mjs', '--apply'], {
@@ -101,6 +113,22 @@ async function main() {
     source: before.attempts.includes('source'),
   });
 
+  // ٠) الفحص قبل أي تنفيذ
+  const checkBefore = await checkScript(scratch);
+  const checkBeforeOk =
+    checkBefore.code === 0 &&
+    Array.isArray(checkBefore.json?.wouldApplyFiles) &&
+    checkBefore.json.wouldApplyFiles.includes('0021') &&
+    checkBefore.json.wouldApplyFiles.includes('0022') &&
+    checkBefore.json?.dataTouches?.planItemsBackfill?.rowsToFill === 0;
+  report.steps.push({
+    step: 'check-before',
+    exit: checkBefore.code,
+    wouldApplyFiles: checkBefore.json?.wouldApplyFiles,
+    risk: checkBefore.json?.risk,
+    ok: checkBeforeOk,
+  });
+
   // ١) مسار الفشل: لازم rollback والأعمدة تفضل زي ما هي
   const failed = await applyScript(scratch, { PROD_APPLY_FORCE_FAIL: '1' });
   const afterFail = {
@@ -136,7 +164,22 @@ async function main() {
   const bad = await applyScript(badUrl);
   report.steps.push({ step: 'bad-connection', exit: bad.code, failedCleanly: bad.code !== 0 });
 
-  report.ok = rolledBack && failed.code !== 0 && okRun.code === 0 && applied && bad.code !== 0;
+  // ٤) الفحص بعد التنفيذ: مفيش حاجة متبقية
+  const checkAfter = await checkScript(scratch);
+  const checkAfterOk =
+    checkAfter.code === 0 &&
+    Array.isArray(checkAfter.json?.wouldApplyFiles) &&
+    checkAfter.json.wouldApplyFiles.length === 0;
+  report.steps.push({ step: 'check-after', exit: checkAfter.code, wouldApplyFiles: checkAfter.json?.wouldApplyFiles, ok: checkAfterOk });
+
+  report.ok =
+    rolledBack &&
+    failed.code !== 0 &&
+    okRun.code === 0 &&
+    applied &&
+    bad.code !== 0 &&
+    checkBeforeOk &&
+    checkAfterOk;
 
   // النتيجة تتطبع قبل التنظيف: فشل التنظيف مش سبب لضياع الدليل.
   console.log(JSON.stringify(report));

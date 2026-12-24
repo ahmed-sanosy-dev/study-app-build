@@ -57,11 +57,30 @@ async function main() {
 
   await fs.mkdir(BACKUP_DIR, { recursive: true });
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-  const backup = path.join(BACKUP_DIR, `prod-${stamp}.dump`);
-  await run('pg_dump', ['--no-owner', '--no-privileges', '-Fc', '-f', backup, url], { maxBuffer: 1024 * 1024 * 64 });
-  const stat = await fs.stat(backup);
-  console.log(JSON.stringify({ backup, bytes: stat.size }));
-  if (stat.size < 1024) throw new Error('الباك أب صغير بشكل مش منطقي — وقفنا.');
+  let backup = '';
+  let backupMode = '';
+  try {
+    backup = path.join(BACKUP_DIR, `prod-${stamp}.dump`);
+    await run('pg_dump', ['--no-owner', '--no-privileges', '-Fc', '-f', backup, url], { maxBuffer: 1024 * 1024 * 64 });
+    const stat = await fs.stat(backup);
+    if (stat.size < 1024) throw new Error('الباك أب صغير بشكل مش منطقي — وقفنا.');
+    backupMode = 'pg_dump';
+    console.log(JSON.stringify({ backup, bytes: stat.size, backupMode }));
+  } catch (err) {
+    if (!/ENOENT/.test(String(err.code || err.message))) throw err;
+    // مفيش pg_dump على السيرفر: نسخة منطقية للجداول اللي الترحيل بيلمسها.
+    backup = path.join(BACKUP_DIR, `logical-${stamp}.json`);
+    const tables = ['profiles', 'plan_items', 'attempts', 'study_sessions', 'sources', 'artifacts'];
+    const snapshot = {};
+    for (const table of tables) {
+      const { rows } = await client.query(`select coalesce(json_agg(t), '[]'::json) as data from public.${table} t`);
+      snapshot[table] = rows[0]?.data ?? [];
+    }
+    await fs.writeFile(backup, JSON.stringify(snapshot));
+    const stat = await fs.stat(backup);
+    backupMode = 'logical-json';
+    console.log(JSON.stringify({ backup, bytes: stat.size, backupMode }));
+  }
 
   const applied = [];
   try {
@@ -101,6 +120,7 @@ async function main() {
         'plan_items.page_from': after.plan_items.includes('page_from'),
       },
       backup,
+      backupMode,
     }),
   );
   await client.end();

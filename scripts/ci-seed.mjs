@@ -159,7 +159,9 @@ await query(
 // إثبات إن تحديثات الإنتاج (0021 و0022) بتنفذ على قاعدة فيها بيانات فعلية.
 try {
   const { execFileSync } = await import('node:child_process');
-  execFileSync('node', ['scripts/reapply-migrations.mjs'], { stdio: 'inherit' });
+  const out = execFileSync('node', ['scripts/reapply-migrations.mjs'], { encoding: 'utf8' });
+  // على stderr عشان ملف البذور يفضل JSON نضيف
+  console.error('[reapply] ' + out.trim());
 } catch {
   console.error('reapply failed');
   process.exit(1);

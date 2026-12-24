@@ -163,10 +163,16 @@ try {
   // على stderr عشان ملف البذور يفضل JSON نضيف
   console.error('[reapply] ' + out.trim());
   // اختبار سكربت تنفيذ الإنتاج على قاعدة مؤقتة: نجاح + فشل + rollback.
-  const applyTest = execFileSync('node', ['scripts/test-apply-migrations.mjs'], { encoding: 'utf8' });
-  console.error('[apply-test] ' + applyTest.trim());
-} catch {
-  console.error('reapply failed');
+  try {
+    const applyTest = execFileSync('node', ['scripts/test-apply-migrations.mjs'], { encoding: 'utf8' });
+    console.error('[apply-test] ' + applyTest.trim());
+  } catch (err) {
+    console.error('[apply-test] FAILED stdout=' + String(err.stdout || '').slice(0, 600));
+    console.error('[apply-test] FAILED stderr=' + String(err.stderr || '').slice(0, 600));
+    process.exit(1);
+  }
+} catch (err) {
+  console.error('reapply failed: ' + String(err.stdout || '').slice(0, 400) + String(err.stderr || '').slice(0, 400));
   process.exit(1);
 }
 

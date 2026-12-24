@@ -21,7 +21,11 @@ const ALLOWED = ['0021_prod_features.sql', '0022_attempt_source.sql'];
 const MIGRATIONS_DIR = path.join(process.cwd(), 'db', 'migrations');
 const BACKUP_DIR = path.join(process.cwd(), '.backups');
 
-const client = new pg.Client({ connectionString: url, ssl: { rejectUnauthorized: false } });
+// SSL مع قواعد الإنتاج (Supabase محتاجها)، وبيتقفل لما PGSSLMODE=disable
+// زي قاعدة الاختبار المحلية.
+const sslMode = String(process.env.PGSSLMODE || '').toLowerCase();
+const ssl = sslMode === 'disable' ? false : { rejectUnauthorized: false };
+const client = new pg.Client({ connectionString: url, ssl });
 
 async function columns(table) {
   const { rows } = await client.query(

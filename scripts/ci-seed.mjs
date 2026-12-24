@@ -162,6 +162,9 @@ try {
   const out = execFileSync('node', ['scripts/reapply-migrations.mjs'], { encoding: 'utf8' });
   // على stderr عشان ملف البذور يفضل JSON نضيف
   console.error('[reapply] ' + out.trim());
+  // اختبار سكربت تنفيذ الإنتاج على قاعدة مؤقتة: نجاح + فشل + rollback.
+  const applyTest = execFileSync('node', ['scripts/test-apply-migrations.mjs'], { encoding: 'utf8' });
+  console.error('[apply-test] ' + applyTest.trim());
 } catch {
   console.error('reapply failed');
   process.exit(1);

@@ -72,6 +72,10 @@ async function main() {
       applied.push(file);
       console.log(JSON.stringify({ applied: file }));
     }
+    // خطاف اختبار: بيفشّل الجملة الأخيرة عمدًا عشان نتأكد إن الـrollback بيشتغل فعلًا.
+    if (process.env.PROD_APPLY_FORCE_FAIL === '1') {
+      await client.query('select 1/0 as forced_failure');
+    }
     await client.query('commit');
   } catch (err) {
     await client.query('rollback');

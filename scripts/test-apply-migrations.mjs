@@ -62,17 +62,34 @@ async function applyScript(url, extraEnv = {}) {
 async function main() {
   await admin(`create database ${scratchName}`);
   const scratch = urlFor(scratchName);
-  const migrationsDir = path.join(process.cwd(), 'db', 'migrations');
-  const files = (await fs.readdir(migrationsDir)).filter((f) => f.endsWith('.sql')).sort();
-  const baseOnly = files.filter((f) => !f.startsWith('0021') && !f.startsWith('0022'));
-
+  // القاعدة المؤقتة بتتبني بمشغّل الترحيلات نفسه (بيعمل سكيما auth كمان)،
+  // وبعدها بنرجّعها لحالة الإنتاج قبل 0021/0022: الأعمدة دي مش موجودة.
+  try {
+    await run('node', ['scripts/migrate.mjs'], {
+      env: { ...process.env, DATABASE_URL: scratch },
+      maxBuffer: 1024 * 1024 * 32,
+    });
+  } catch (err) {
+    report.steps.push({ step: 'base-schema', error: String(err.message || err).slice(0, 200) });
+    console.log(JSON.stringify(report));
+    process.exit(1);
+  }
   const client = new pg.Client({ connectionString: scratch });
   await client.connect();
-  for (const file of baseOnly) {
-    await client.query(await fs.readFile(path.join(migrationsDir, file), 'utf8'));
-  }
+  await client.query(`
+    alter table public.profiles drop column if exists is_guest;
+    alter table public.profiles drop column if exists guest_expires_at;
+    alter table public.profiles drop column if exists deleted_at;
+    alter table public.attempts drop column if exists source;
+    alter table public.study_sessions drop column if exists exam_id;
+    alter table public.plan_items drop column if exists page_from;
+    alter table public.plan_items drop column if exists page_to;
+    alter table public.plan_items drop column if exists kind;
+    drop table if exists public.deleted_accounts;
+    drop table if exists public.passkeys;
+  `);
   await client.end();
-  report.steps.push({ step: 'base-schema', files: baseOnly.length });
+  report.steps.push({ step: 'base-schema', mode: 'migrate.mjs + pre-0021 state' });
 
   const before = {
     profiles: await columns(scratch, 'profiles'),

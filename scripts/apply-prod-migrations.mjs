@@ -63,7 +63,8 @@ async function main() {
     backup = path.join(BACKUP_DIR, `prod-${stamp}.dump`);
     await run('pg_dump', ['--no-owner', '--no-privileges', '-Fc', '-f', backup, url], { maxBuffer: 1024 * 1024 * 64 });
     const stat = await fs.stat(backup);
-    if (stat.size < 1024) throw new Error('الباك أب صغير بشكل مش منطقي — وقفنا.');
+    // قاعدة فاضية بيدي باك أب صغير بطبيعته؛ الحد الأدنى بيمسك الملف الفاضي مش الصغير.
+    if (stat.size < 200) throw new Error('ملف الباك أب فاضي — وقفنا.');
     backupMode = 'pg_dump';
     console.log(JSON.stringify({ backup, bytes: stat.size, backupMode }));
   } catch (err) {

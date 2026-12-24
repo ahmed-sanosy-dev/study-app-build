@@ -123,7 +123,13 @@ async function main() {
     attempts: await columns(scratch, 'attempts'),
   };
   const applied = afterOk.profiles.includes('is_guest') && afterOk.attempts.includes('source');
-  report.steps.push({ step: 'success', exit: okRun.code, applied, hasBackup: /"backup":"/.test(okRun.out) });
+  report.steps.push({
+    step: 'success',
+    exit: okRun.code,
+    applied,
+    hasBackup: /"backup":"/.test(okRun.out),
+    detail: okRun.code === 0 ? undefined : okRun.out.slice(-400),
+  });
 
   // ٣) اتصال غلط: لازم يقع من غير ما يلمس حاجة
   const badUrl = urlFor('db_that_does_not_exist_' + Date.now());

@@ -124,6 +124,7 @@ async function main() {
   report.steps.push({
     step: 'check-before',
     exit: checkBefore.code,
+    detail: checkBefore.code === 0 ? undefined : String(checkBefore.out || '').slice(-500),
     wouldApplyFiles: checkBefore.json?.wouldApplyFiles,
     risk: checkBefore.json?.risk,
     ok: checkBeforeOk,

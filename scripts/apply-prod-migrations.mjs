@@ -99,13 +99,20 @@ async function check() {
   };
 
   // التعبئة اللي بتلمس صفوف موجودة (0021 بتملّي page_from/page_to من عمود activity).
-  let backfill = { columnActivity: cols.plan_items.includes('activity'), rowsToFill: 0 };
-  if (backfill.columnActivity) {
-    const r = await client.query(
-      `select count(*)::int as n from public.plan_items
-        where (page_from is null or page_to is null) and activity ~ '[0-9]'`,
-    );
-    backfill.rowsToFill = r.rows[0].n;
+  // التعبئة بتحصل بس لو العمود القديم والأعمدة الجديدة موجودين.
+  const hasActivity = cols.plan_items.includes('activity');
+  const hasPageFrom = cols.plan_items.includes('page_from');
+  let backfill = { columnActivity: hasActivity, rowsToFill: 0 };
+  if (hasActivity && hasPageFrom) {
+    try {
+      const r = await client.query(
+        `select count(*)::int as n from public.plan_items
+          where (page_from is null or page_to is null) and activity ~ '[0-9]'`,
+      );
+      backfill.rowsToFill = r.rows[0].n;
+    } catch {
+      backfill.rowsToFill = null;
+    }
   }
 
   // 0022 بتضيف عمود بـNOT NULL DEFAULT: الصفوف القديمة بتاخد القيمة الافتراضية.

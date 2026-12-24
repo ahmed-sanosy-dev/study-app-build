@@ -156,5 +156,14 @@ await query(
   [source.id, userId]
 );
 
+// إثبات إن تحديثات الإنتاج (0021 و0022) بتنفذ على قاعدة فيها بيانات فعلية.
+try {
+  const { execFileSync } = await import('node:child_process');
+  execFileSync('node', ['scripts/reapply-migrations.mjs'], { stdio: 'inherit' });
+} catch {
+  console.error('reapply failed');
+  process.exit(1);
+}
+
 console.log(JSON.stringify({ email, password, sourceId: source.id, emptySourceId: emptySource.id, examId: exam.id }));
 process.exit(0);

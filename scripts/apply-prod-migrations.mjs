@@ -1,0 +1,111 @@
+// تنفيذ تحديثات قاعدة الإنتاج بأمان: باك أب أولًا، وبعدها transaction واحدة.
+//   node scripts/apply-prod-migrations.mjs --check   (فحص بدون أي تعديل)
+//   node scripts/apply-prod-migrations.mjs --apply   (باك أب + تنفيذ)
+// الاتصال من DATABASE_URL، ومابيتطبعش في أي مخرجات.
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import pg from 'pg';
+
+const run = promisify(execFile);
+const mode = process.argv.includes('--apply') ? 'apply' : 'check';
+const url = process.env.DATABASE_URL || process.env.PROD_DATABASE_URL || '';
+if (!url) {
+  console.error('مفيش DATABASE_URL. مش هنعمل حاجة.');
+  process.exit(2);
+}
+
+// 0020 مستثنى عن قصد: هو مرايا لسكيما الإنتاج وفيه إسقاط عمود وتعديل بيانات.
+const ALLOWED = ['0021_prod_features.sql', '0022_attempt_source.sql'];
+const MIGRATIONS_DIR = path.join(process.cwd(), 'db', 'migrations');
+const BACKUP_DIR = path.join(process.cwd(), '.backups');
+
+const client = new pg.Client({ connectionString: url, ssl: { rejectUnauthorized: false } });
+
+async function columns(table) {
+  const { rows } = await client.query(
+    `select column_name from information_schema.columns where table_schema='public' and table_name=$1 order by column_name`,
+    [table],
+  );
+  return rows.map((r) => r.column_name);
+}
+
+async function main() {
+  await client.connect();
+  const db = await client.query('select current_database() as d, current_user as u');
+  console.log(JSON.stringify({ mode, database: db.rows[0].d, user: db.rows[0].u }));
+
+  const before = {
+    attempts: await columns('attempts'),
+    study_sessions: await columns('study_sessions'),
+    plan_items: await columns('plan_items'),
+    profiles: await columns('profiles'),
+  };
+  const missing = {
+    'attempts.source': !before.attempts.includes('source'),
+    'study_sessions.exam_id': !before.study_sessions.includes('exam_id'),
+    'profiles.is_guest': !before.profiles.includes('is_guest'),
+    'plan_items.page_from': !before.plan_items.includes('page_from'),
+  };
+  console.log(JSON.stringify({ missing }));
+
+  if (mode === 'check') {
+    await client.end();
+    return;
+  }
+
+  await fs.mkdir(BACKUP_DIR, { recursive: true });
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+  const backup = path.join(BACKUP_DIR, `prod-${stamp}.dump`);
+  await run('pg_dump', ['--no-owner', '--no-privileges', '-Fc', '-f', backup, url], { maxBuffer: 1024 * 1024 * 64 });
+  const stat = await fs.stat(backup);
+  console.log(JSON.stringify({ backup, bytes: stat.size }));
+  if (stat.size < 1024) throw new Error('الباك أب صغير بشكل مش منطقي — وقفنا.');
+
+  const applied = [];
+  try {
+    await client.query('begin');
+    for (const file of ALLOWED) {
+      const sql = await fs.readFile(path.join(MIGRATIONS_DIR, file), 'utf8');
+      await client.query(sql);
+      applied.push(file);
+      console.log(JSON.stringify({ applied: file }));
+    }
+    await client.query('commit');
+  } catch (err) {
+    await client.query('rollback');
+    console.error(JSON.stringify({ failed: true, rolledBack: true, error: String(err.message || err).slice(0, 300) }));
+    await client.end();
+    process.exit(1);
+  }
+
+  const after = {
+    attempts: await columns('attempts'),
+    study_sessions: await columns('study_sessions'),
+    plan_items: await columns('plan_items'),
+    profiles: await columns('profiles'),
+  };
+  console.log(
+    JSON.stringify({
+      result: 'ok',
+      applied,
+      verified: {
+        'attempts.source': after.attempts.includes('source'),
+        'study_sessions.exam_id': after.study_sessions.includes('exam_id'),
+        'profiles.is_guest': after.profiles.includes('is_guest'),
+        'plan_items.page_from': after.plan_items.includes('page_from'),
+      },
+      backup,
+    }),
+  );
+  await client.end();
+}
+
+main().catch(async (err) => {
+  console.error(JSON.stringify({ error: String(err.message || err).slice(0, 300) }));
+  try {
+    await client.end();
+  } catch {}
+  process.exit(1);
+});
